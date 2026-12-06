@@ -35,6 +35,9 @@ h2{font-size:20px;margin:0 0 10px}
 .cap::after{content:"";position:absolute;inset:0 50% 0 0;background:color-mix(in srgb,var(--line) 60%,transparent)}
 .cap.ok{background:var(--ok);border-color:var(--ok)}.cap.ok::after{background:var(--b)}
 .cap.no{background:var(--no);border-color:var(--no)}.cap.no::after{background:color-mix(in srgb,var(--no) 55%,#fff)}
+.cap b{position:relative;z-index:1;display:grid;place-items:center;height:100%;font-size:12px;font-weight:800;line-height:1;color:var(--soft);font-variant-numeric:tabular-nums}
+.cap.ok b,.cap.no b{color:#fff;text-shadow:0 1px 2px rgba(0,0,0,.45)}
+.cap.now b{color:var(--ink)}
 .cap.now{border-color:var(--a);box-shadow:0 0 0 3px color-mix(in srgb,var(--a) 30%,transparent)}
 .card{background:var(--card);border:1px solid var(--line);border-radius:22px;padding:22px 20px;position:relative}
 .qn{font-size:14px;color:var(--soft);font-weight:700;display:flex;justify-content:space-between;gap:8px;flex-wrap:wrap}
@@ -227,7 +230,7 @@ const shuffle=a=>{a=a.slice();for(let k=a.length-1;k>0;k--){const j=Math.random(
 function tabs(t){["quiz","wrong","rep"].forEach(k=>$("t-"+k).setAttribute("aria-pressed",k===t))}
 function tray(n){
   $("tray").hidden=!n;
-  $("tray").innerHTML=Array.from({length:n||0},(_,k)=>`<div class="cap ${res[k]===true?"ok":res[k]===false?"no":""} ${k===i?"now":""}"></div>`).join("");
+  $("tray").innerHTML=Array.from({length:n||0},(_,k)=>`<div class="cap ${res[k]===true?"ok":res[k]===false?"no":""} ${k===i?"now":""}"><b>${k+1}</b></div>`).join("");
   $("score").textContent=score;$("combo").textContent=combo;
 }
 function stat(ch){const L=LOG.filter(r=>r.m==="quiz"&&r.c===ch);const ok=L.filter(r=>r.ok).length;return{n:L.length,p:L.length?Math.round(ok/L.length*100):0}}
