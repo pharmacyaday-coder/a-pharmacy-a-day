@@ -112,7 +112,6 @@ h2{font-size:20px;margin:0 0 10px}
   <label class="who" for="stu">暱稱 <input id="stu" placeholder="輸入暱稱" maxlength="20"></label>
   <div class="tray" id="tray" aria-label="進度"></div>
   <div class="card" id="card"><p class="q">題庫載入中…</p></div>
-  <p class="note" id="note"></p>
 </div>
 
 <script>
@@ -241,7 +240,6 @@ $("stu").value=ls.get("aphar_stu","");$("stu").onchange=()=>ls.set("aphar_stu",$
 function boot(d){
   fetch("bank.json").then(r=>r.json()).then(b=>{
     BANK=b;const m={};b.forEach(q=>m[q.c]=(m[q.c]||0)+1);CH=Object.keys(m).map(name=>({name,n:m[name]}));
-    $("note").textContent=`題庫共${b.length}題，來自藥劑(116)分章節題庫；111-2至115-2已比對考選部更正後答案，一題多答、送分題及待核對題目已排除。`;
     if(d&&d.view==="quiz"&&d.queue){({view,chap,queue,i,res,score,combo}=d);tabs("quiz");show()}
     else if(d&&d.view==="sort"&&d.queue){({view,queue,i,res,score,combo}=d);tabs("sort");show()}
     else if(d&&d.view==="rep")report();else levels();
