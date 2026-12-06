@@ -92,6 +92,11 @@ h2{font-size:20px;margin:0 0 10px}
 .rate{margin-top:14px;text-align:left}
 .thanks{color:var(--ok);font-weight:700}
 .note{font-size:13px;color:var(--soft);margin-top:18px}
+.wlist{margin-top:16px;border:1px solid var(--line);border-radius:14px;padding:0 14px}
+.wlist summary{cursor:pointer;font-weight:900;font-size:17px;min-height:48px;display:flex;align-items:center;justify-content:space-between;gap:8px}
+.wlist summary span{font-size:13px;font-weight:700;color:var(--a)}
+.wlist[open] summary span{display:none}
+.wlist .miss{padding-bottom:14px}
 .kpis{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:10px;margin-bottom:16px}
 @media(prefers-reduced-motion:reduce){.opt,.opt.no,.pop{animation:none;transition:none}}
 </style>
@@ -242,7 +247,7 @@ function wrongPage(){
   $("card").innerHTML=`<h2>錯題複習</h2><p class="pre" style="margin:0 0 12px;color:var(--soft)">闖關答錯的題目會存在這裡。連續答對幾次後，就會從錯題複習移除；中間又答錯，次數重新計算。</p>
   <p class="qn" style="margin:0 0 6px">連續答對幾次後移除</p><div class="chips" id="need">${[1,2,3].map(k=>`<button class="chip" data-k="${k}" aria-pressed="${k===NEED}">${k}次${k===2?"(建議)":""}</button>`).join("")}</div>
   <div class="kpis" style="margin-top:14px"><div class="stat"><b>${ids.length}</b><span>待複習題數</span></div><div class="stat"><b>${Math.min(ROUND,ids.length)}</b><span>這次複習題數</span></div><div class="stat"><b>${NEED}次</b><span>移除條件</span></div></div>
-  ${ids.length?`<button class="next" id="rvgo">開始複習</button><h2 style="margin-top:18px">待複習的題目</h2><ol class="miss">${rows}</ol>`:`<p class="pre">目前沒有錯題，先去「歷屆闖關」玩一關吧！</p>`}`;
+  ${ids.length?`<button class="next" id="rvgo">開始複習</button><details class="wlist"><summary>待複習的題目(${ids.length}題)<span>點開查看</span></summary><ol class="miss">${rows}</ol></details>`:`<p class="pre">目前沒有錯題，先去「歷屆闖關」玩一關吧！</p>`}`;
   $("need").querySelectorAll(".chip").forEach(b=>b.onclick=()=>{NEED=+b.dataset.k;ls.set("aphar_wrong_need",NEED);for(const id in WRONG)if(WRONG[id]>=NEED)delete WRONG[id];ls.set("aphar_wrong",WRONG);wrongPage()});
   if(ids.length)$("rvgo").onclick=startReview;
 }
