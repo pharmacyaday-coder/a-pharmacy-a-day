@@ -246,6 +246,27 @@ const yearLabel=x=>{const m=/^(\d+)-(\d)$/.exec(x);return m?`${m[1]}年第${m[2]
 let BEST=ls.get("aphar_best",{}),FAM=ls.get("aphar_fam",{});
 const FAMT=["","還不熟","大概懂","很有把握"];
 function meLine(c){const b=BEST[c],f=FAM[c];if(!b&&!f)return"";return`<span class="me">${b?`最佳 ${b.ok}/${b.n}`:""}${b&&f?"・":""}${f?`<em class="f${f}">${FAMT[f]}</em>`:""}</span>`}
+// 分享成績：產生一張限動尺寸圖片，手機支援就直接分享，不支援就下載
+async function shareCard(unit,ok,total,pts){
+  const W=1080,H=1920,c=document.createElement("canvas");c.width=W;c.height=H;const x=c.getContext("2d");
+  const F='-apple-system,BlinkMacSystemFont,"PingFang TC","Noto Sans TC",sans-serif';
+  x.fillStyle="#f2f2f7";x.fillRect(0,0,W,H);
+  const r=(X,Y,w,h,rad)=>{x.beginPath();x.roundRect(X,Y,w,h,rad);};
+  x.fillStyle="#fff";r(90,360,900,1080,64);x.fill();
+  x.textAlign="center";x.fillStyle="#1c1c1e";x.font=`800 96px ${F}`;x.fillText("藥劑隨手練",W/2,250);
+  x.fillStyle="#8e8e93";x.font=`600 52px ${F}`;x.fillText(unit,W/2,500);
+  x.fillStyle="#0b3550";x.font=`900 300px ${F}`;x.fillText(`${ok}/${total}`,W/2,850);
+  x.fillStyle="#1c1c1e";x.font=`700 64px ${F}`;x.fillText(`總分 ${pts} 分`,W/2,990);
+  // 答對答錯膠囊
+  const n=Math.min(total,10),cw=64,gap=14,sx=W/2-(n*cw+(n-1)*gap)/2;
+  for(let k=0;k<n;k++){x.fillStyle=res[k]===true?"#34c759":res[k]===false?"#ff3b30":"#e5e5ea";r(sx+k*(cw+gap),1110,cw,64,32);x.fill();}
+  x.fillStyle="#8e8e93";x.font=`600 44px ${F}`;x.fillText(ok/total>=0.8?"這個單元很穩，繼續保持！":ok/total>=0.5?"再複習一下錯題就更穩了！":"一題一題練，下次會更好！",W/2,1310);
+  x.fillStyle="#3a3a3c";x.font=`600 44px ${F}`;x.fillText("一起來練藥劑歷屆題",W/2,1640);
+  x.fillStyle="#8e8e93";x.font=`500 30px ${F}`;x.fillText("pharmacyaday-coder.github.io/a-pharmacy-a-day/game/pharmaceutics",W/2,1710,980);
+  const blob=await new Promise(ok=>c.toBlob(ok,"image/png"));const file=new File([blob],"藥劑隨手練成績.png",{type:"image/png"});
+  try{if(navigator.canShare&&navigator.canShare({files:[file]})){await navigator.share({files:[file],title:"藥劑隨手練"});return}}catch(e){if(e&&e.name==="AbortError")return}
+  const a=document.createElement("a");a.href=URL.createObjectURL(blob);a.download=file.name;document.body.appendChild(a);a.click();a.remove();setTimeout(()=>URL.revokeObjectURL(a.href),4000);
+}
 function lvName(n){return n==="糖漿劑、酏劑、醑劑、酊劑"?`<span class="lv2">糖漿劑、酏劑</span><span class="lv2">醑劑、酊劑</span>`:esc(n)}
 function startChap(c){chap=c;queue=shuffle(BANK.filter(q=>q.c===c)).slice(0,ROUND);i=0;res=[];score=0;combo=0;view="quiz";begin(c);show()}
 function show(){
@@ -253,11 +274,12 @@ function show(){
   if(i>=queue.length){
     const n=res.filter(x=>x).length;
     if(live){record({m:"end",c:chap||"分類點選",n:queue.length,ok:n,score,dur:Math.round((Date.now()-t0)/1000)});live=false;if(view==="quiz"&&chap&&chap!==RV){const b=BEST[chap];if(!b||n/queue.length>b.ok/b.n){BEST[chap]={ok:n,n:queue.length};ls.set("aphar_best",BEST)}}}
-    c.innerHTML=`<div class="end"><p class="qn" style="justify-content:center">${esc(chap||"分類點選")}，本關結束</p><div class="big">${n}/${queue.length}</div><p class="q">總分${score}分</p><div class="rate" id="rate"><p class="qn" style="justify-content:center">${chap===RV?"這些錯題你有多熟？":"這個單元你有多熟？"}</p><div class="chips self">${["還不熟","大概懂","很有把握"].map((t,k)=>`<button class="chip" data-s="${k+1}" aria-pressed="false">${t}</button>`).join("")}</div><textarea id="rtxt" placeholder="這關最想記住的一個重點是？(選填)" maxlength="200"></textarea><button class="next ghost" id="rsend">記下來</button></div><button class="next" id="again">再玩一次</button>${view==="quiz"&&chap!==RV&&WRONG_IDS().length?`<button class="next ghost" id="towrong">去錯題複習(${WRONG_IDS().length}題)</button>`:""}<button class="next ghost" id="back">回主題列表</button></div>`;
+    c.innerHTML=`<div class="end"><p class="qn" style="justify-content:center">${esc(chap||"分類點選")}，本關結束</p><div class="big">${n}/${queue.length}</div><p class="q">總分${score}分</p><div class="rate" id="rate"><p class="qn" style="justify-content:center">${chap===RV?"這些錯題你有多熟？":"這個單元你有多熟？"}</p><div class="chips self">${["還不熟","大概懂","很有把握"].map((t,k)=>`<button class="chip" data-s="${k+1}" aria-pressed="false">${t}</button>`).join("")}</div><textarea id="rtxt" placeholder="這關最想記住的一個重點是？(選填)" maxlength="200"></textarea><button class="next ghost" id="rsend">記下來</button></div><button class="next ghost" id="share">分享成績</button><button class="next" id="again">再玩一次</button>${view==="quiz"&&chap!==RV&&WRONG_IDS().length?`<button class="next ghost" id="towrong">去錯題複習(${WRONG_IDS().length}題)</button>`:""}<button class="next ghost" id="back">回主題列表</button></div>`;
     let star=0;c.querySelectorAll(".self .chip").forEach(b=>b.onclick=()=>{star=+b.dataset.s;c.querySelectorAll(".self .chip").forEach(x=>x.setAttribute("aria-pressed",x===b))});
     $("rsend").onclick=()=>{if(!star){$("rsend").textContent="請先選一個熟悉程度";return}record({m:"rate",c:chap||"分類點選",star,txt:$("rtxt").value.trim()});if(chap&&chap!==RV){FAM[chap]=star;ls.set("aphar_fam",FAM)}$("rate").innerHTML=`<p class="thanks" style="text-align:center">${["已記下，這個單元再多練幾次就會熟！","已記下，再複習一下錯題就更穩了！","已記下，很有把握，繼續保持！"][star-1]}</p>`};
     $("again").onclick=()=>view==="sort"?startSort():chap===RV?startReview():startChap(chap);$("back").onclick=()=>view==="sort"?startSort():chap===RV?wrongPage():levels();
     if($("towrong"))$("towrong").onclick=wrongPage;
+    $("share").onclick=()=>shareCard(chap===RV?"錯題複習":chap,n,queue.length,score);
     if(chap===RV){$("again").textContent=WRONG_IDS().length?"再複習一次":"錯題都複習完了";$("again").disabled=!WRONG_IDS().length;$("back").textContent="回錯題複習"}return;
   }
   const q=queue[i];
@@ -330,7 +352,7 @@ function report(){
   const st=LOG.filter(r=>r.m==="start").length,en=LOG.filter(r=>r.m==="end").length;
   const fl={};LOG.filter(r=>r.m==="flag").forEach(r=>{(fl[r.id]=fl[r.id]||[]).push(r.why)});
   const flags=Object.entries(fl).sort((a,b)=>b[1].length-a[1].length).map(([id,w])=>{const q=BANK.find(b=>b.id===id);return q?`<li>${esc(q.q)} <span style="color:var(--soft)">(${esc(q.x)}，回報${w.length}次：${esc([...new Set(w)].join("、"))})</span></li>`:""}).join("");
-  $("card").innerHTML=`<h2>學習報告</h2><div class="kpis"><div class="stat"><b>${avgS}秒</b><span>每題平均</span></div><div class="stat"><b>${st?Math.round(en/st*100):0}%</b><span>闖關完成率</span></div><div class="stat"><b>${Object.keys(fl).length}</b><span>被回報題數</span></div></div><div class="kpis"><div class="stat"><b>${Q.length}</b><span>作答題數</span></div><div class="stat"><b>${Q.length?Math.round(ok/Q.length*100):0}%</b><span>正確率</span></div><div class="stat"><b>${stus.size}</b><span>作答者</span></div></div>${Q.length?`<h2>各主題正確率(低到高)</h2><div class="rows">${rows}</div><h2 style="margin-top:18px">最常答錯的題目</h2><ol class="miss">${top||"<li>目前沒有答錯紀錄</li>"}</ol><h2 style="margin-top:18px">學生回報「怪怪的」題目</h2><ol class="miss">${flags||"<li>目前沒有回報</li>"}</ol>`:`<p class="pre">還沒有作答紀錄，先去闖一關，報告就會出現。</p>`}<button class="next ghost" id="clr">清除這台裝置的紀錄</button>`;
+  $("card").innerHTML=`<h2>學習報告</h2><p class="pre" style="margin:0 0 12px;font-size:13px;color:var(--soft)">紀錄存在這支手機的瀏覽器裡；換手機、換瀏覽器或清除瀏覽器資料，紀錄就會消失。</p><div class="kpis"><div class="stat"><b>${avgS}秒</b><span>每題平均</span></div><div class="stat"><b>${st?Math.round(en/st*100):0}%</b><span>闖關完成率</span></div><div class="stat"><b>${Object.keys(fl).length}</b><span>被回報題數</span></div></div><div class="kpis"><div class="stat"><b>${Q.length}</b><span>作答題數</span></div><div class="stat"><b>${Q.length?Math.round(ok/Q.length*100):0}%</b><span>正確率</span></div><div class="stat"><b>${stus.size}</b><span>作答者</span></div></div>${Q.length?`<h2>各主題正確率(低到高)</h2><div class="rows">${rows}</div><h2 style="margin-top:18px">最常答錯的題目</h2><ol class="miss">${top||"<li>目前沒有答錯紀錄</li>"}</ol><h2 style="margin-top:18px">學生回報「怪怪的」題目</h2><ol class="miss">${flags||"<li>目前沒有回報</li>"}</ol>`:`<p class="pre">還沒有作答紀錄，先去闖一關，報告就會出現。</p>`}<button class="next ghost" id="clr">清除這台裝置的紀錄</button>`;
   $("clr").onclick=e=>{if(e.target.dataset.sure){LOG=[];ls.set("aphar_log",LOG);report()}else{e.target.dataset.sure=1;e.target.textContent="再按一次確認清除"}};
 }
 $("t-quiz").onclick=levels;$("t-wrong").onclick=wrongPage;$("t-rep").onclick=report;
