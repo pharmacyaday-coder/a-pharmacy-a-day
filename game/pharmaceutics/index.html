@@ -145,12 +145,15 @@ h1{font-size:34px;font-weight:800;letter-spacing:-.01em;margin:4px 0 14px}
 .end .big{color:var(--a)}
 .fb .thanks{color:var(--soft);font-weight:600}
 .wrap{position:relative}
-.theme{position:absolute;top:max(14px,env(safe-area-inset-top,0px));right:max(14px,env(safe-area-inset-right,0px));width:40px;height:40px;border-radius:50%;border:0;background:var(--card);color:var(--ink);box-shadow:var(--shadow);font-size:18px;line-height:1;cursor:pointer;display:grid;place-items:center}
+.topbar{display:flex;justify-content:flex-end;margin:-4px 0 6px}
+.theme{display:flex;align-items:center;gap:2px;padding:3px;border:0;border-radius:999px;background:light-dark(#e3e3e8,#2c2c2e);cursor:pointer;font:inherit}
+.theme span{display:flex;align-items:center;gap:4px;font-size:13px;font-weight:600;padding:5px 11px;border-radius:999px;color:var(--soft);white-space:nowrap}
+.theme span.on{background:light-dark(#fff,#f2f2f7);color:#1c1c1e;box-shadow:0 1px 4px rgba(0,0,0,.18)}
 .theme:focus-visible{outline:3px solid var(--a);outline-offset:2px}
 </style>
 
 <div class="wrap">
-  <button class="theme" id="theme" type="button" aria-label="切換深色/淺色"></button>
+  <div class="topbar"><button class="theme" id="theme" type="button" role="switch" aria-label="深色模式"><span data-m="light">☀ 淺色</span><span data-m="dark">☾ 深色</span></button></div>
   <header>
     <h1>藥劑闖關</h1>
     <div class="stats"><button class="stat snd" id="snd" aria-pressed="false" aria-label="背景音樂開關"><b id="sndi">♪</b><span id="sndt">音樂關</span></button>
@@ -337,7 +340,7 @@ boot({});
 {const KEY="aphar_theme",root=document.documentElement,btn=document.getElementById("theme"),mq=matchMedia("(prefers-color-scheme: dark)");
 let t=null;try{const v=localStorage.getItem(KEY);if(v==="dark"||v==="light")t=v}catch(e){}
 const cur=()=>t||(mq.matches?"dark":"light");
-const apply=()=>{if(t)root.setAttribute("data-theme",t);else root.removeAttribute("data-theme");const d=cur()==="dark";btn.textContent=d?"☀":"☾";btn.setAttribute("aria-label",d?"切換成淺色":"切換成深色")};
+const apply=()=>{if(t)root.setAttribute("data-theme",t);else root.removeAttribute("data-theme");const d=cur()==="dark";btn.querySelectorAll("span").forEach(x=>x.classList.toggle("on",x.dataset.m===(d?"dark":"light")));btn.setAttribute("aria-checked",d)};
 apply();mq.addEventListener?.("change",apply);
 btn.onclick=()=>{t=cur()==="dark"?"light":"dark";try{localStorage.setItem(KEY,t)}catch(e){}apply()};}
 </script>
