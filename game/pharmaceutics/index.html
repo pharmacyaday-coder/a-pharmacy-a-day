@@ -106,11 +106,12 @@ h2{font-size:20px;margin:0 0 10px}
 @media(prefers-reduced-motion:reduce){.opt,.opt.no,.pop{animation:none;transition:none}}
 
 /* ===== Apple 風格(款式 E)：淺灰底、白卡片、置中標題、分段控制 ===== */
-:root{--bg:light-dark(#f2f2f7,#000);--card:light-dark(#fff,#1c1c1e);--ink:light-dark(#1c1c1e,#f2f2f7);--soft:light-dark(#8e8e93,#98989d);--line:light-dark(#e5e5ea,#38383a);--a:light-dark(#007aff,#0a84ff);--b:#ff9f0a;--ok:light-dark(#34c759,#30d158);--okbg:light-dark(#e9f8ed,#11291a);--no:light-dark(#ff3b30,#ff453a);--nobg:light-dark(#fdeceb,#2c1312);--fill:light-dark(#f2f2f7,#2c2c2e);--shadow:0 1px 2px rgba(0,0,0,.06),0 4px 14px rgba(0,0,0,.04)}
+:root{--bg:light-dark(#f2f2f7,#000);--card:light-dark(#fff,#1c1c1e);--ink:light-dark(#1c1c1e,#f2f2f7);--soft:light-dark(#8e8e93,#98989d);--line:light-dark(#e5e5ea,#38383a);--a:light-dark(#0b3550,#7cb8e8);--b:light-dark(#0b3550,#7cb8e8);--ok:light-dark(#34c759,#30d158);--okbg:light-dark(#e9f8ed,#11291a);--no:light-dark(#ff3b30,#ff453a);--nobg:light-dark(#fdeceb,#2c1312);--fill:light-dark(#f2f2f7,#2c2c2e);--shadow:0 1px 2px rgba(0,0,0,.06),0 4px 14px rgba(0,0,0,.04)}
 body{font-family:-apple-system,BlinkMacSystemFont,"PingFang TC","Noto Sans TC",system-ui,sans-serif}
 header{flex-direction:column;justify-content:center;align-items:stretch;gap:0;text-align:center}
 .eyebrow{margin:0;font-size:13px;font-weight:600;color:var(--soft);letter-spacing:.02em}
-h1{font-size:34px;font-weight:800;letter-spacing:-.01em;margin:2px 0 14px}
+h1{font-size:34px;font-weight:800;letter-spacing:-.01em;margin:4px 0 14px}
+.sig{margin:22px 0 0;text-align:center;font-size:11px;letter-spacing:.12em;color:var(--soft);opacity:.7}
 .stats{gap:0;background:var(--card);border-radius:14px;box-shadow:var(--shadow);padding:8px 0}
 .stat{flex:1;background:none;border:0;border-radius:0;padding:2px 6px}
 .stat+.stat{border-left:1px solid var(--line)}
@@ -133,7 +134,7 @@ h1{font-size:34px;font-weight:800;letter-spacing:-.01em;margin:2px 0 14px}
 .lv .bar i{background:var(--a)}
 .opt{border-width:1.5px;border-radius:14px}
 .opt:hover:not(:disabled){border-color:var(--a)}
-.next{border-radius:14px;background:var(--a)}
+.next{border-radius:14px;background:var(--a);color:light-dark(#fff,#0b1d2b)}
 .ghost{background:transparent;color:var(--a);border:1.5px solid var(--a)}
 .tag{background:color-mix(in srgb,var(--a) 12%,transparent);color:var(--a)}
 .chip[aria-pressed=true]{border-color:var(--a);background:color-mix(in srgb,var(--a) 12%,transparent)}
@@ -146,7 +147,6 @@ h1{font-size:34px;font-weight:800;letter-spacing:-.01em;margin:2px 0 14px}
 
 <div class="wrap">
   <header>
-    <p class="eyebrow">A'phar 藥劑學</p>
     <h1>藥劑闖關</h1>
     <div class="stats"><button class="stat snd" id="snd" aria-pressed="false" aria-label="背景音樂開關"><b id="sndi">♪</b><span id="sndt">音樂關</span></button>
       <div class="stat"><b id="score">0</b><span>分數</span></div>
@@ -161,6 +161,7 @@ h1{font-size:34px;font-weight:800;letter-spacing:-.01em;margin:2px 0 14px}
   <label class="who" for="stu">暱稱 <input id="stu" placeholder="輸入暱稱" maxlength="20"></label>
   <div class="tray" id="tray" aria-label="進度"></div>
   <div class="card" id="card"><p class="q">題庫載入中…</p></div>
+  <p class="sig">A'phar</p>
 </div>
 
 <script>
