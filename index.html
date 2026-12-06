@@ -892,7 +892,7 @@ function hideAll() { ["ovStart", "ovSetup", "ovUnits", "ovFeedback", "ovEnd", "o
 // ---------- 背景音樂(Web Audio 即時產生) ----------
 const BGM = (() => {
   const KEY = "aphar_bgm_muted";
-  let muted = load(KEY) === true, started = false, ctx = null, master = null, timer = null, nextT = 0, stepI = 0;
+  let muted = load(KEY) !== false, started = false, ctx = null, master = null, timer = null, nextT = 0, stepI = 0;
   const BPM = 128, STEP = 60 / BPM / 2; // 八分音符
   const VOL = 0.07;
   const hz = m => 440 * Math.pow(2, (m - 69) / 12);
