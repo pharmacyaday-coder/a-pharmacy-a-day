@@ -626,8 +626,10 @@ const esc = s => String(s).replace(/[&<>"']/g, c => ({ "&": "&amp;", "<": "&lt;"
 const REPORT_URL = "https://script.google.com/macros/s/AKfycbx_n9Qw4utyxNJ2COu54wXA_fpcBXH9PKNWPjnCG7eMbVNzidgLmZnffTdERiet-r7K/exec";
 let LOG = load("drugCatchLog"); if (!Array.isArray(LOG)) LOG = [];
 let sid = null, t0 = 0, qT = 0, live = false;
+// 每支手機一組匿名代號(沒填暱稱時用來分辨不同的人)，兩個遊戲共用
+const DEV = (() => { let d = load("aphar_dev"); if (!/^[a-z0-9]{4}$/.test(d || "")) { d = Math.random().toString(36).slice(2, 6).padEnd(4, "0"); store("aphar_dev", d); } return d; })();
 function record(r) {
-  r.stu = (CFG && CFG.name) || "未命名"; r.t = new Date().toISOString(); r.sid = sid; r.game = "接藥小遊戲";
+  r.stu = (CFG && CFG.name) || ("未命名-" + DEV); r.t = new Date().toISOString(); r.sid = sid; r.game = "接藥小遊戲";
   LOG.push(r); if (LOG.length > 5000) LOG = LOG.slice(-5000); store("drugCatchLog", LOG);
   if (REPORT_URL) {
     const body = JSON.stringify(r);

@@ -210,8 +210,10 @@ const ls={get(k,d){try{const v=localStorage.getItem(k);return v?JSON.parse(v):d}
 const REPORT_URL="https://script.google.com/macros/s/AKfycbx_n9Qw4utyxNJ2COu54wXA_fpcBXH9PKNWPjnCG7eMbVNzidgLmZnffTdERiet-r7K/exec";
 let LOG=ls.get("aphar_log",[]);
 let sid=null,t0=0,qT=0,live=false;
+// 每支手機一組匿名代號(沒填暱稱時用來分辨不同的人)，兩個遊戲共用
+const DEV=(()=>{let d=ls.get("aphar_dev","");if(!/^[a-z0-9]{4}$/.test(d)){d=Math.random().toString(36).slice(2,6).padEnd(4,"0");ls.set("aphar_dev",d)}return d})();
 function record(r){
-  r.stu=$("stu").value.trim()||"未命名";r.t=new Date().toISOString();r.sid=sid;
+  r.stu=$("stu").value.trim()||("未命名-"+DEV);r.t=new Date().toISOString();r.sid=sid;
   LOG.push(r);if(LOG.length>5000)LOG=LOG.slice(-5000);ls.set("aphar_log",LOG);
   if(REPORT_URL){const body=JSON.stringify(r);try{if(!(navigator.sendBeacon&&navigator.sendBeacon(REPORT_URL,body)))fetch(REPORT_URL,{method:"POST",mode:"no-cors",body})}catch(e){}}
 }
