@@ -25,8 +25,8 @@ h2{font-size:20px;margin:0 0 10px}
 .snd{font:inherit;color:var(--ink);cursor:pointer;min-width:64px}
 .snd[aria-pressed=false] b{color:var(--soft);text-decoration:line-through}
 .snd[aria-pressed=true]{border-color:var(--a)}
-.tabs{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:6px;background:var(--card);border:1px solid var(--line);border-radius:999px;padding:5px;margin-top:16px}
-.tabs button{font:inherit;font-weight:700;font-size:15px;border:0;border-radius:999px;min-height:44px;background:transparent;color:var(--soft);cursor:pointer}
+.tabs{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:6px;background:var(--card);border:1px solid var(--line);border-radius:999px;padding:5px;margin-top:16px}
+.tabs button{font:inherit;font-weight:700;font-size:14px;padding:0 2px;border:0;border-radius:999px;min-height:44px;background:transparent;color:var(--soft);cursor:pointer}
 .tabs button[aria-pressed=true]{background:var(--ink);color:var(--bg)}
 .who{display:flex;gap:8px;align-items:center;margin-top:12px;font-size:14px;color:var(--soft)}
 .who input{font:inherit;font-size:16px;flex:1;max-width:220px;padding:6px 10px;border-radius:10px;border:1px solid var(--line);background:var(--card);color:var(--ink)}
@@ -107,6 +107,7 @@ h2{font-size:20px;margin:0 0 10px}
   <div class="tabs" role="group" aria-label="玩法">
     <button id="t-quiz" aria-pressed="true">歷屆闖關</button>
     <button id="t-sort" aria-pressed="false">分類點選</button>
+    <button id="t-wrong" aria-pressed="false">錯題複習</button>
     <button id="t-rep" aria-pressed="false">學習報告</button>
   </div>
   <label class="who" for="stu">暱稱 <input id="stu" placeholder="輸入暱稱" maxlength="20"></label>
@@ -164,7 +165,7 @@ document.addEventListener("visibilitychange",()=>{if(document.hidden)bgStop();el
 let BANK=[],CH=[];
 let view="levels",chap=null,queue=[],i=0,res=[],score=0,combo=0,answered=false,sortQ=[];
 const shuffle=a=>{a=a.slice();for(let k=a.length-1;k>0;k--){const j=Math.random()*(k+1)|0;[a[k],a[j]]=[a[j],a[k]]}return a};
-function tabs(t){["quiz","sort","rep"].forEach(k=>$("t-"+k).setAttribute("aria-pressed",k===t))}
+function tabs(t){["quiz","sort","wrong","rep"].forEach(k=>$("t-"+k).setAttribute("aria-pressed",k===t))}
 function tray(n){
   $("tray").hidden=!n;
   $("tray").innerHTML=Array.from({length:n||0},(_,k)=>`<div class="cap ${res[k]===true?"ok":res[k]===false?"no":""} ${k===i?"now":""}"></div>`).join("");
@@ -173,7 +174,7 @@ function tray(n){
 function stat(ch){const L=LOG.filter(r=>r.m==="quiz"&&r.c===ch);const ok=L.filter(r=>r.ok).length;return{n:L.length,p:L.length?Math.round(ok/L.length*100):0}}
 function levels(){
   quit();view="levels";tabs("quiz");tray(0);
-  $("card").innerHTML=`<h2>選一個主題闖關</h2><p class="pre" style="margin:0 0 14px;color:var(--soft)">每關隨機${ROUND}題歷屆試題，答錯的題目會在最後再出一次。</p><div class="levels">${CH.map(c=>{const s=stat(c.name);return`<button class="lv" data-c="${esc(c.name)}"><b>${esc(c.name)}</b><small>${c.n}題${s.n?`，正確率${s.p}%`:""}</small><div class="bar"><i style="width:${s.p}%"></i></div></button>`}).join("")}</div>`;
+  $("card").innerHTML=`<h2>選一個主題闖關</h2><p class="pre" style="margin:0 0 14px;color:var(--soft)">每關隨機${ROUND}題歷屆試題，答錯的題目會自動存進「錯題複習」。</p><div class="levels">${CH.map(c=>{const s=stat(c.name);return`<button class="lv" data-c="${esc(c.name)}"><b>${esc(c.name)}</b><small>${c.n}題${s.n?`，正確率${s.p}%`:""}</small><div class="bar"><i style="width:${s.p}%"></i></div></button>`}).join("")}</div>`;
   $("card").querySelectorAll(".lv").forEach(b=>b.onclick=()=>startChap(b.dataset.c));
 }
 function startChap(c){chap=c;queue=shuffle(BANK.filter(q=>q.c===c)).slice(0,ROUND);i=0;res=[];score=0;combo=0;view="quiz";begin(c);show()}
@@ -185,7 +186,8 @@ function show(){
     c.innerHTML=`<div class="end"><p class="qn" style="justify-content:center">${esc(chap||"分類點選")}，本關結束</p><div class="big">${n}/${queue.length}</div><p class="q">總分${score}分</p><div class="rate" id="rate"><p class="qn" style="justify-content:center">這一關好玩嗎？給個評分</p><div class="stars">${[1,2,3,4,5].map(k=>`<button class="star" data-s="${k}" aria-label="${k}顆星">★</button>`).join("")}</div><textarea id="rtxt" placeholder="想說的話(選填)" maxlength="200"></textarea><button class="next ghost" id="rsend">送出評分</button></div><button class="next" id="again">再玩一次</button><button class="next ghost" id="back">回主題列表</button></div>`;
     let star=0;c.querySelectorAll(".star").forEach(b=>b.onclick=()=>{star=+b.dataset.s;c.querySelectorAll(".star").forEach(x=>x.classList.toggle("on",+x.dataset.s<=star))});
     $("rsend").onclick=()=>{if(!star){$("rsend").textContent="請先點星星";return}record({m:"rate",c:chap||"分類點選",star,txt:$("rtxt").value.trim()});$("rate").innerHTML=`<p class="thanks" style="text-align:center">謝謝你的評分！</p>`};
-    $("again").onclick=()=>view==="sort"?startSort():startChap(chap);$("back").onclick=()=>view==="sort"?startSort():levels();return;
+    $("again").onclick=()=>view==="sort"?startSort():chap===RV?startReview():startChap(chap);$("back").onclick=()=>view==="sort"?startSort():chap===RV?wrongPage():levels();
+    if(chap===RV){$("again").textContent=WRONG_IDS().length?"再複習一次":"錯題都複習完了";$("again").disabled=!WRONG_IDS().length;$("back").textContent="回錯題複習"}return;
   }
   const q=queue[i];
   if(view==="quiz"){
@@ -213,13 +215,38 @@ function pick(k){
   const ms=Date.now()-qT;sfx(good);
   if(view==="quiz")record({m:"quiz",c:chap,id:q.id,x:q.x,ok:good,pick:"ABCD"[k],ms,n:i+1});else record({m:"sort",c:"分類點選",id:q.n,ok:good,pick:CATS[k],ms,n:i+1});
   if(good){combo++;const g=10+(combo-1)*5;score+=g;const p=document.createElement("div");p.className="pop";p.textContent="+"+g;$("card").appendChild(p)}
-  else{combo=0;if(view==="quiz"&&!q.again){queue.push(Object.assign({},q,{again:true}))}}
+  else{combo=0}
+  let wnote="";if(view==="quiz")wnote=markWrong(q.id,good);
   const ans=view==="quiz"?`正確答案(${"ABCD"[right]})`:`正確答案：${CATS[right]}`;
   const exp=view==="quiz"?(q.e.length?q.e.map(t=>`<p>${esc(t)}</p>`).join(""):""):`<p>${esc(q.e)}</p>`;
-  $("fbx").innerHTML=`<div class="fb ${good?"ok":"no"}"><strong>${good?(combo>1?`答對了！${combo}連擊`:"答對了！"):"答錯了"}</strong>${ans}。${exp}</div><button class="next" id="nx">${i+1<queue.length?"下一題":"看結果"}</button>`;
+  $("fbx").innerHTML=`<div class="fb ${good?"ok":"no"}"><strong>${good?(combo>1?`答對了！${combo}連擊`:"答對了！"):"答錯了"}</strong>${ans}。${exp}${wnote?`<p class="thanks" style="margin-top:6px">${wnote}</p>`:""}</div><button class="next" id="nx">${i+1<queue.length?"下一題":"看結果"}</button>`;
   tray(queue.length);
   $("nx").onclick=()=>{i++;show()};$("nx").focus();
 }
+// ---------- 錯題複習：答錯的題目存在這台裝置，連續答對 NEED 次才移除 ----------
+const RV="錯題複習";
+let WRONG=ls.get("aphar_wrong",{}),NEED=ls.get("aphar_wrong_need",2);
+const WRONG_IDS=()=>Object.keys(WRONG).filter(id=>BANK.some(b=>b.id===id));
+function markWrong(id,good){
+  if(!good){WRONG[id]=0;ls.set("aphar_wrong",WRONG);return chap===RV?`答錯了，連續答對次數重新計算(0/${NEED})`:"已存進錯題複習";}
+  if(!(id in WRONG))return"";
+  WRONG[id]++;let t;
+  if(WRONG[id]>=NEED){delete WRONG[id];t="這題已連續答對"+NEED+"次，從錯題複習移除";}
+  else t=`這題已連續答對${WRONG[id]}/${NEED}次`;
+  ls.set("aphar_wrong",WRONG);return t;
+}
+function wrongPage(){
+  quit();view="wrong";tabs("wrong");tray(0);
+  const ids=WRONG_IDS();
+  const rows=ids.map(id=>{const q=BANK.find(b=>b.id===id);return`<li>${esc(q.q)} <span style="color:var(--soft)">(${esc(q.c)}，已連續答對${WRONG[id]}/${NEED}次)</span></li>`}).join("");
+  $("card").innerHTML=`<h2>錯題複習</h2><p class="pre" style="margin:0 0 12px;color:var(--soft)">闖關答錯的題目會存在這裡。連續答對幾次後，就會從錯題複習移除；中間又答錯，次數重新計算。</p>
+  <p class="qn" style="margin:0 0 6px">連續答對幾次後移除</p><div class="chips" id="need">${[1,2,3].map(k=>`<button class="chip" data-k="${k}" aria-pressed="${k===NEED}">${k}次${k===2?"(建議)":""}</button>`).join("")}</div>
+  <div class="kpis" style="margin-top:14px"><div class="stat"><b>${ids.length}</b><span>待複習題數</span></div><div class="stat"><b>${Math.min(ROUND,ids.length)}</b><span>這次複習題數</span></div><div class="stat"><b>${NEED}次</b><span>移除條件</span></div></div>
+  ${ids.length?`<button class="next" id="rvgo">開始複習</button><h2 style="margin-top:18px">待複習的題目</h2><ol class="miss">${rows}</ol>`:`<p class="pre">目前沒有錯題，先去「歷屆闖關」玩一關吧！</p>`}`;
+  $("need").querySelectorAll(".chip").forEach(b=>b.onclick=()=>{NEED=+b.dataset.k;ls.set("aphar_wrong_need",NEED);for(const id in WRONG)if(WRONG[id]>=NEED)delete WRONG[id];ls.set("aphar_wrong",WRONG);wrongPage()});
+  if(ids.length)$("rvgo").onclick=startReview;
+}
+function startReview(){const ids=WRONG_IDS();if(!ids.length){wrongPage();return}chap=RV;queue=shuffle(BANK.filter(q=>ids.includes(q.id))).slice(0,ROUND);i=0;res=[];score=0;combo=0;view="quiz";tabs("wrong");begin(RV);show()}
 function startSort(){view="sort";tabs("sort");chap=null;queue=shuffle(SORT);i=0;res=[];score=0;combo=0;begin("分類點選");show()}
 function report(){
   quit();view="rep";tabs("rep");tray(0);
@@ -235,7 +262,7 @@ function report(){
   $("card").innerHTML=`<h2>學習報告</h2><div class="kpis"><div class="stat"><b>${avgS}秒</b><span>每題平均</span></div><div class="stat"><b>${st?Math.round(en/st*100):0}%</b><span>闖關完成率</span></div><div class="stat"><b>${Object.keys(fl).length}</b><span>被回報題數</span></div></div><div class="kpis"><div class="stat"><b>${Q.length}</b><span>作答題數</span></div><div class="stat"><b>${Q.length?Math.round(ok/Q.length*100):0}%</b><span>正確率</span></div><div class="stat"><b>${stus.size}</b><span>作答者</span></div></div>${Q.length?`<h2>各主題正確率(低到高)</h2><div class="rows">${rows}</div><h2 style="margin-top:18px">最常答錯的題目</h2><ol class="miss">${top||"<li>目前沒有答錯紀錄</li>"}</ol><h2 style="margin-top:18px">學生回報「怪怪的」題目</h2><ol class="miss">${flags||"<li>目前沒有回報</li>"}</ol>`:`<p class="pre">還沒有作答紀錄，先去闖一關，報告就會出現。</p>`}<button class="next ghost" id="clr">清除這台裝置的紀錄</button>`;
   $("clr").onclick=e=>{if(e.target.dataset.sure){LOG=[];ls.set("aphar_log",LOG);report()}else{e.target.dataset.sure=1;e.target.textContent="再按一次確認清除"}};
 }
-$("t-quiz").onclick=levels;$("t-sort").onclick=startSort;$("t-rep").onclick=report;
+$("t-quiz").onclick=levels;$("t-sort").onclick=startSort;$("t-wrong").onclick=wrongPage;$("t-rep").onclick=report;
 $("stu").value=ls.get("aphar_stu","");$("stu").onchange=()=>ls.set("aphar_stu",$("stu").value.trim());
 function boot(d){
   fetch("bank.json").then(r=>r.json()).then(b=>{
