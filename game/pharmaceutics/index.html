@@ -74,6 +74,7 @@ h2{font-size:20px;margin:0 0 10px}
 .lv b{font-size:17px;line-height:1.3}
 .lv{text-align:center;align-items:center}
 .lv .bar{width:100%}
+.lv2{display:block;font-size:14px;white-space:nowrap;line-height:1.35}
 .lv small{color:var(--soft);font-size:13px}
 .bar{height:6px;border-radius:9px;background:var(--line);overflow:hidden}
 .bar i{display:block;height:100%;background:var(--ok)}
@@ -182,9 +183,11 @@ function tray(n){
 function stat(ch){const L=LOG.filter(r=>r.m==="quiz"&&r.c===ch);const ok=L.filter(r=>r.ok).length;return{n:L.length,p:L.length?Math.round(ok/L.length*100):0}}
 function levels(){
   quit();view="levels";tabs("quiz");tray(0);
-  $("card").innerHTML=`<h2 class="levels-h">選一個主題闖關</h2><p class="pre" style="margin:0 0 14px;color:var(--soft)">每關隨機${ROUND}題歷屆試題，答錯的題目會自動存進「錯題複習」。</p><div class="levels">${CH.map(c=>{const s=stat(c.name);return`<button class="lv" data-c="${esc(c.name)}"><b>${esc(c.name)}</b><small>${c.n}題${s.n?`，正確率${s.p}%`:""}</small><div class="bar"><i style="width:${s.p}%"></i></div></button>`}).join("")}</div>`;
+  $("card").innerHTML=`<h2 class="levels-h">選一個主題闖關</h2><p class="pre" style="margin:0 0 14px;color:var(--soft)">每關隨機${ROUND}題歷屆試題，答錯的題目會自動存進「錯題複習」。</p><div class="levels">${CH.map(c=>{const s=stat(c.name);return`<button class="lv" data-c="${esc(c.name)}"><b>${lvName(c.name)}</b><small>${c.n}題${s.n?`，正確率${s.p}%`:""}</small><div class="bar"><i style="width:${s.p}%"></i></div></button>`}).join("")}</div>`;
   $("card").querySelectorAll(".lv").forEach(b=>b.onclick=()=>startChap(b.dataset.c));
 }
+// 單元框內名稱：糖漿劑、酏劑一行，醑劑、酊劑一行，字小一點
+function lvName(n){return n==="糖漿劑、酏劑、醑劑、酊劑"?`<span class="lv2">糖漿劑、酏劑</span><span class="lv2">醑劑、酊劑</span>`:esc(n)}
 function startChap(c){chap=c;queue=shuffle(BANK.filter(q=>q.c===c)).slice(0,ROUND);i=0;res=[];score=0;combo=0;view="quiz";begin(c);show()}
 function show(){
   answered=false;tray(queue.length);const c=$("card");
