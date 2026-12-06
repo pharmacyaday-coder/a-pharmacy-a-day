@@ -25,8 +25,8 @@ h2{font-size:20px;margin:0 0 10px}
 .snd{font:inherit;color:var(--ink);cursor:pointer;min-width:64px}
 .snd[aria-pressed=false] b{color:var(--soft);text-decoration:line-through}
 .snd[aria-pressed=true]{border-color:var(--a)}
-.tabs{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:6px;background:var(--card);border:1px solid var(--line);border-radius:999px;padding:5px;margin-top:16px}
-.tabs button{font:inherit;font-weight:700;font-size:14px;padding:0 2px;border:0;border-radius:999px;min-height:44px;background:transparent;color:var(--soft);cursor:pointer}
+.tabs{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:6px;background:var(--card);border:1px solid var(--line);border-radius:999px;padding:5px;margin-top:16px}
+.tabs button{font:inherit;font-weight:700;font-size:15px;border:0;border-radius:999px;min-height:44px;background:transparent;color:var(--soft);cursor:pointer}
 .tabs button[aria-pressed=true]{background:var(--ink);color:var(--bg)}
 .who{display:flex;gap:8px;align-items:center;margin-top:12px;font-size:14px;color:var(--soft)}
 .who input{font:inherit;font-size:16px;flex:1;max-width:220px;padding:6px 10px;border-radius:10px;border:1px solid var(--line);background:var(--card);color:var(--ink)}
@@ -106,7 +106,6 @@ h2{font-size:20px;margin:0 0 10px}
   </header>
   <div class="tabs" role="group" aria-label="玩法">
     <button id="t-quiz" aria-pressed="true">歷屆闖關</button>
-    <button id="t-sort" aria-pressed="false">分類點選</button>
     <button id="t-wrong" aria-pressed="false">錯題複習</button>
     <button id="t-rep" aria-pressed="false">學習報告</button>
   </div>
@@ -165,7 +164,7 @@ document.addEventListener("visibilitychange",()=>{if(document.hidden)bgStop();el
 let BANK=[],CH=[];
 let view="levels",chap=null,queue=[],i=0,res=[],score=0,combo=0,answered=false,sortQ=[];
 const shuffle=a=>{a=a.slice();for(let k=a.length-1;k>0;k--){const j=Math.random()*(k+1)|0;[a[k],a[j]]=[a[j],a[k]]}return a};
-function tabs(t){["quiz","sort","wrong","rep"].forEach(k=>$("t-"+k).setAttribute("aria-pressed",k===t))}
+function tabs(t){["quiz","wrong","rep"].forEach(k=>$("t-"+k).setAttribute("aria-pressed",k===t))}
 function tray(n){
   $("tray").hidden=!n;
   $("tray").innerHTML=Array.from({length:n||0},(_,k)=>`<div class="cap ${res[k]===true?"ok":res[k]===false?"no":""} ${k===i?"now":""}"></div>`).join("");
@@ -263,7 +262,7 @@ function report(){
   $("card").innerHTML=`<h2>學習報告</h2><div class="kpis"><div class="stat"><b>${avgS}秒</b><span>每題平均</span></div><div class="stat"><b>${st?Math.round(en/st*100):0}%</b><span>闖關完成率</span></div><div class="stat"><b>${Object.keys(fl).length}</b><span>被回報題數</span></div></div><div class="kpis"><div class="stat"><b>${Q.length}</b><span>作答題數</span></div><div class="stat"><b>${Q.length?Math.round(ok/Q.length*100):0}%</b><span>正確率</span></div><div class="stat"><b>${stus.size}</b><span>作答者</span></div></div>${Q.length?`<h2>各主題正確率(低到高)</h2><div class="rows">${rows}</div><h2 style="margin-top:18px">最常答錯的題目</h2><ol class="miss">${top||"<li>目前沒有答錯紀錄</li>"}</ol><h2 style="margin-top:18px">學生回報「怪怪的」題目</h2><ol class="miss">${flags||"<li>目前沒有回報</li>"}</ol>`:`<p class="pre">還沒有作答紀錄，先去闖一關，報告就會出現。</p>`}<button class="next ghost" id="clr">清除這台裝置的紀錄</button>`;
   $("clr").onclick=e=>{if(e.target.dataset.sure){LOG=[];ls.set("aphar_log",LOG);report()}else{e.target.dataset.sure=1;e.target.textContent="再按一次確認清除"}};
 }
-$("t-quiz").onclick=levels;$("t-sort").onclick=startSort;$("t-wrong").onclick=wrongPage;$("t-rep").onclick=report;
+$("t-quiz").onclick=levels;$("t-wrong").onclick=wrongPage;$("t-rep").onclick=report;
 $("stu").value=ls.get("aphar_stu","");$("stu").onchange=()=>ls.set("aphar_stu",$("stu").value.trim());
 function boot(d){
   fetch("bank.json").then(r=>r.json()).then(b=>{
