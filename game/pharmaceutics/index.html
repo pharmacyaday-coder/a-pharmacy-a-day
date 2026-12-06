@@ -67,6 +67,7 @@ h2{font-size:20px;margin:0 0 10px}
 .pop{position:absolute;top:12px;right:16px;font-weight:900;color:var(--a);font-size:20px;animation:pop .7s forwards}
 @keyframes pop{from{opacity:1;transform:translateY(0)}to{opacity:0;transform:translateY(-24px)}}
 .levels{display:grid;grid-template-columns:repeat(auto-fill,minmax(150px,1fr));gap:10px}
+@media(max-width:600px){.levels{grid-template-columns:repeat(2,minmax(0,1fr));gap:8px}.lv{padding:10px 12px}.lv b{font-size:16px}}
 .lv{font:inherit;text-align:left;border:2px solid var(--line);background:var(--card);color:var(--ink);border-radius:16px;padding:12px 14px;cursor:pointer;min-height:84px;display:flex;flex-direction:column;justify-content:space-between;gap:6px}
 .lv:hover{border-color:var(--a)}
 .lv b{font-size:17px;line-height:1.3}
