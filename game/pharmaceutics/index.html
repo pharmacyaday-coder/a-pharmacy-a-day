@@ -216,7 +216,7 @@ function pick(k){
   else{combo=0;if(view==="quiz"&&!q.again){queue.push(Object.assign({},q,{again:true}))}}
   const ans=view==="quiz"?`正確答案(${"ABCD"[right]})`:`正確答案：${CATS[right]}`;
   const exp=view==="quiz"?(q.e.length?q.e.map(t=>`<p>${esc(t)}</p>`).join(""):""):`<p>${esc(q.e)}</p>`;
-  $("fbx").innerHTML=`<div class="fb ${good?"ok":"no"}"><strong>${good?(combo>1?`答對了！${combo}連擊`:"答對了！"):"答錯了"}</strong>${ans}${!good&&view==="quiz"&&!q.again?"，這題等一下會再出現一次":""}。${exp}</div><button class="next" id="nx">${i+1<queue.length?"下一題":"看結果"}</button>`;
+  $("fbx").innerHTML=`<div class="fb ${good?"ok":"no"}"><strong>${good?(combo>1?`答對了！${combo}連擊`:"答對了！"):"答錯了"}</strong>${ans}。${exp}</div><button class="next" id="nx">${i+1<queue.length?"下一題":"看結果"}</button>`;
   tray(queue.length);
   $("nx").onclick=()=>{i++;show()};$("nx").focus();
 }
