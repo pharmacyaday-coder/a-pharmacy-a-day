@@ -136,7 +136,7 @@ const esc=s=>String(s).replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;"
 const ls={get(k,d){try{const v=localStorage.getItem(k);return v?JSON.parse(v):d}catch(e){return d}},set(k,v){try{localStorage.setItem(k,JSON.stringify(v))}catch(e){}}};
 // 作答紀錄：每題一筆。上線後把REPORT_URL填成Google表單/Apps Script網址，就會同步送到雲端。
 // 紀錄類型 m：start開始一關、quiz/sort作答(含秒數ms)、end完成一關、quit中途離開、flag這題怪怪的、rate關卡評分
-const REPORT_URL="";
+const REPORT_URL="https://script.google.com/macros/s/AKfycbx_n9Qw4utyxNJ2COu54wXA_fpcBXH9PKNWPjnCG7eMbVNzidgLmZnffTdERiet-r7K/exec";
 let LOG=ls.get("aphar_log",[]);
 let sid=null,t0=0,qT=0,live=false;
 function record(r){
