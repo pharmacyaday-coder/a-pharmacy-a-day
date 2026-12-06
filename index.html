@@ -195,6 +195,26 @@ body {
 .name-field input:focus, .name-row input:focus { outline: 2px solid var(--accent); outline-offset: 1px; }
 .name-row { display: flex; align-items: center; gap: 8px; font-size: 13px; font-weight: 700; color: var(--muted); }
 .name-row input { flex: 1; min-width: 0; font-size: 15px; padding: 7px 10px; text-align: left; }
+
+/* 學習報告 */
+.progress { display: flex; align-items: center; justify-content: space-between; gap: 8px; }
+.rep-btn { font: inherit; font-size: 13px; font-weight: 700; color: var(--accent); background: var(--panel); border: 2px solid var(--accent); border-radius: 999px; padding: 4px 12px; cursor: pointer; }
+.rep-btn:focus-visible { outline: 3px solid var(--ink); outline-offset: 2px; }
+.rep { flex: 1; min-height: 0; overflow-y: auto; display: flex; flex-direction: column; gap: 12px; -webkit-user-select: text; user-select: text; }
+.rep h2 { margin: 0; font-size: 22px; font-weight: 900; }
+.rep h3 { margin: 4px 0 0; font-size: 15px; font-weight: 900; }
+.rep .hint { margin: 0; font-size: 12px; color: var(--muted); line-height: 1.5; }
+.kpis { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 8px; }
+.kpi { background: var(--panel); border: 1px solid var(--line); border-radius: 10px; padding: 8px 6px; text-align: center; }
+.kpi b { display: block; font-family: var(--font-drug); font-size: 20px; font-variant-numeric: tabular-nums; line-height: 1.2; }
+.kpi span { font-size: 11px; color: var(--muted); }
+.urow { display: grid; grid-template-columns: 7.5em minmax(0, 1fr) max-content; gap: 8px; align-items: center; font-size: 13px; }
+.urow .bar { height: 10px; border-radius: 9px; background: var(--line); overflow: hidden; }
+.urow .bar i { display: block; height: 100%; }
+.urow span:last-child { color: var(--muted); font-variant-numeric: tabular-nums; white-space: nowrap; }
+.miss { margin: 0; padding-left: 1.3em; display: flex; flex-direction: column; gap: 6px; font-size: 13px; line-height: 1.5; }
+.miss .drug { font-family: var(--font-drug); font-weight: 700; }
+.miss .sub { color: var(--muted); }
 .bgm-btn {
   position: fixed; top: max(10px, env(safe-area-inset-top, 0px)); right: max(10px, env(safe-area-inset-right, 0px)); z-index: 50;
   display: flex; align-items: center; gap: 5px; font: 700 12px var(--font-ui);
@@ -287,6 +307,16 @@ body {
         </div>
         <ul class="review" id="review"></ul>
         <div class="s-foot row2" id="endBtns"></div>
+      </div>
+    </div>
+
+    <div class="overlay screen" id="ovReport" hidden>
+      <div class="screen-in">
+        <div class="rep" id="repBody"></div>
+        <div class="s-foot row2">
+          <button class="btn ghost" id="btnClearLog">清除紀錄</button>
+          <button class="btn big" id="btnRepBack">回單元列表</button>
+        </div>
       </div>
     </div>
 
@@ -588,6 +618,28 @@ const CAPSULES = [
 function shuffle(a) { for (let i = a.length - 1; i > 0; i--) { const j = Math.random() * (i + 1) | 0; [a[i], a[j]] = [a[j], a[i]]; } return a; }
 function store(key, val) { try { localStorage.setItem(key, JSON.stringify(val)); } catch (e) {} }
 function load(key) { try { return JSON.parse(localStorage.getItem(key)); } catch (e) { return null; } }
+const esc = s => String(s).replace(/[&<>"']/g, c => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c]));
+
+// ---------- 作答紀錄（與藥劑闖關相同做法） ----------
+// 每個動作記一筆，存在這台裝置，同時送到「藥劑闖關學生紀錄」試算表(和藥劑闖關共用同一個接收程式)。
+// m：start 開始單元、quiz 作答一題(含秒數 ms)、end 完成單元、quit 中途離開；主題前面加「接藥｜」、年度欄寫「接藥小遊戲」，和藥劑闖關的資料分開
+const REPORT_URL = "https://script.google.com/macros/s/AKfycbx_n9Qw4utyxNJ2COu54wXA_fpcBXH9PKNWPjnCG7eMbVNzidgLmZnffTdERiet-r7K/exec";
+let LOG = load("drugCatchLog"); if (!Array.isArray(LOG)) LOG = [];
+let sid = null, t0 = 0, qT = 0, live = false;
+function record(r) {
+  r.stu = (CFG && CFG.name) || "未命名"; r.t = new Date().toISOString(); r.sid = sid; r.game = "接藥小遊戲";
+  LOG.push(r); if (LOG.length > 5000) LOG = LOG.slice(-5000); store("drugCatchLog", LOG);
+  if (REPORT_URL) {
+    const body = JSON.stringify(r);
+    try { if (!(navigator.sendBeacon && navigator.sendBeacon(REPORT_URL, body))) fetch(REPORT_URL, { method: "POST", mode: "no-cors", body }); } catch (e) {}
+  }
+}
+function beginUnit(u) { quitUnit(); sid = Date.now().toString(36) + Math.random().toString(36).slice(2, 6); t0 = Date.now(); live = true; record({ m: "start", u: u + 1, c: "接藥｜" + UNITS[u].name }); }
+function quitUnit() {
+  if (live && S) record({ m: "quit", u: S.unit + 1, c: "接藥｜" + UNITS[S.unit].name, at: S.qi + 1, of: S.order.length, score: S.score, dur: Math.round((Date.now() - t0) / 1000) });
+  live = false;
+}
+addEventListener("pagehide", quitUnit);
 
 // ---------- 進度（每個單元的最高分） ----------
 let BEST = load("drugCatchBest");
@@ -597,6 +649,7 @@ const unlocked = i => i === 0 || BEST[i - 1] === 100;
 // ---------- 遊戲狀態 ----------
 let S = null;
 function startUnit(u) {
+  quitUnit();
   SEL = u;
   S = {
     unit: u, order: shuffle(UNITS[u].qs.map((_, i) => i)), qi: 0, score: 0,
@@ -604,6 +657,7 @@ function startUnit(u) {
     mode: "play", particles: [], log: [], colorI: 0
   };
   hideAll();
+  beginUnit(u);
   buildQueue(); updateHud(); updateCtl();
 }
 const curQ = () => {
@@ -617,6 +671,7 @@ function buildQueue() {
   d.splice(1 + (Math.random() * 2 | 0), 0, q.a);
   S.queue = d;
   S.items = []; S.spawnT = 0.4;
+  qT = Date.now();
 }
 const speed = () => 88 + S.unit * 4 + S.qi * 2;
 const gap = () => 2.0 - S.unit * 0.03 - S.qi * 0.015;
@@ -684,6 +739,7 @@ function finishQuestion(picked) {
   const q = curQ();
   const right = picked === q.a;
   S.log.push({ ...q, picked, right });
+  record({ m: "quiz", u: S.unit + 1, c: "接藥｜" + UNITS[S.unit].name, id: `接藥#${S.unit + 1}-${S.order[S.qi] + 1}`, x: "接藥小遊戲", ok: right, pick: picked || "沒接到", ms: Date.now() - qT, n: S.qi + 1 });
   S.mode = "feedback";
   S.items = []; S.queue = [];
   if (right) S.score += 10;
@@ -715,6 +771,7 @@ function nextQuestion() {
 function endUnit() {
   S.mode = "end"; updateCtl();
   const u = S.unit, passed = S.score === 100;
+  if (live) { record({ m: "end", u: u + 1, c: "接藥｜" + UNITS[u].name, n: S.order.length, ok: S.log.filter(l => l.right).length, score: S.score, pass: passed, dur: Math.round((Date.now() - t0) / 1000) }); live = false; }
   if (BEST[u] === null || S.score > BEST[u]) { BEST[u] = S.score; store("drugCatchBest", BEST); }
   const last = u === UNITS.length - 1;
   $("endTitle").textContent = passed ? (last ? "全部通關！" : "過關！") : "還差一點";
@@ -750,11 +807,13 @@ $("endBtns").addEventListener("click", e => {
 
 // ---------- 單元列表 ----------
 function openUnits() {
+  quitUnit();
   hideAll();
   if (S) { S.mode = "idle"; S.items = []; S.queue = []; }
   updateCtl();
   const passedN = BEST.filter(b => b === 100).length;
-  $("progress").innerHTML = `已通過 <b>${passedN}</b> / ${UNITS.length} 個單元`;
+  $("progress").innerHTML = `<span>已通過 <b>${passedN}</b> / ${UNITS.length} 個單元</span><button class="rep-btn" type="button" id="btnReport">學習報告</button>`;
+  $("btnReport").onclick = openReport;
   // 預設選取：第一個已解鎖但還沒通過的單元
   if (SEL === null || !unlocked(SEL)) {
     SEL = UNITS.findIndex((_, i) => unlocked(i) && BEST[i] !== 100);
@@ -775,6 +834,45 @@ function openUnits() {
   $("ovUnits").hidden = false;
   $("unitList").querySelector('[data-act="go"]').focus();
 }
+// ---------- 學習報告 ----------
+function qById(id) { const [u, k] = String(id).replace("接藥#", "").split("-").map(Number); const r = UNITS[u - 1] && UNITS[u - 1].qs[k - 1]; return r ? { u, q: r[0], a: r[1] } : null; }
+function openReport() {
+  hideAll();
+  const Q = LOG.filter(r => r.m === "quiz"), ok = Q.filter(r => r.ok).length;
+  const stus = new Set(LOG.map(r => r.stu));
+  const st = LOG.filter(r => r.m === "start").length, en = LOG.filter(r => r.m === "end"), pass = en.filter(r => r.pass).length;
+  const sec = Q.filter(r => r.ms).map(r => r.ms), avgS = sec.length ? Math.round(sec.reduce((a, b) => a + b, 0) / sec.length / 1000) : 0;
+  const miss0 = Q.filter(r => r.pick === "沒接到").length;
+  const by = {}; Q.forEach(r => { (by[r.u] = by[r.u] || { n: 0, ok: 0 }); by[r.u].n++; if (r.ok) by[r.u].ok++; });
+  const rows = Object.entries(by).sort((a, b) => a[1].ok / a[1].n - b[1].ok / b[1].n).map(([u, v]) => {
+    const p = Math.round(v.ok / v.n * 100);
+    return `<div class="urow"><span>${u}. ${esc(UNITS[u - 1].name)}</span><div class="bar"><i style="width:${p}%;background:${p < 60 ? "var(--bad)" : "var(--good)"}"></i></div><span>${p}%，${v.n}題</span></div>`;
+  }).join("");
+  const miss = {}; Q.forEach(r => { if (!r.ok) { const m = miss[r.id] = miss[r.id] || { n: 0, picks: {} }; m.n++; m.picks[r.pick] = (m.picks[r.pick] || 0) + 1; } });
+  const top = Object.entries(miss).sort((a, b) => b[1].n - a[1].n).slice(0, 10).map(([id, m]) => {
+    const q = qById(id); if (!q) return "";
+    const [wp, wn] = Object.entries(m.picks).sort((a, b) => b[1] - a[1])[0];
+    return `<li>${esc(q.q)}<br><span class="sub">單元${q.u}，答案 <span class="drug">${esc(q.a)}</span>，錯${m.n}次；最常${wp === "沒接到" ? "沒接到" : `誤接 <span class="drug">${esc(wp)}</span>`}(${wn}次)</span></li>`;
+  }).join("");
+  const units = BEST.map((b, i) => b === 100 ? i : -1).filter(i => i >= 0).length;
+  $("repBody").innerHTML = `<h2>學習報告</h2>
+    <p class="hint">統計這台裝置上的作答紀錄。</p>
+    <div class="kpis"><div class="kpi"><b>${stus.size}</b><span>作答者</span></div><div class="kpi"><b>${Q.length}</b><span>作答題數</span></div><div class="kpi"><b>${Q.length ? Math.round(ok / Q.length * 100) : 0}%</b><span>正確率</span></div></div>
+    <div class="kpis"><div class="kpi"><b>${avgS}秒</b><span>每題平均</span></div><div class="kpi"><b>${st ? Math.round(en.length / st * 100) : 0}%</b><span>單元完成率</span></div><div class="kpi"><b>${en.length ? Math.round(pass / en.length * 100) : 0}%</b><span>滿分過關率</span></div></div>
+    <div class="kpis"><div class="kpi"><b>${st}</b><span>開始單元次數</span></div><div class="kpi"><b>${Q.length ? Math.round(miss0 / Q.length * 100) : 0}%</b><span>沒接到比例</span></div><div class="kpi"><b>${units}/${UNITS.length}</b><span>已通過單元</span></div></div>
+    ${Q.length ? `<h3>各單元正確率(低到高)</h3><div style="display:flex;flex-direction:column;gap:6px">${rows}</div>
+    <h3>最常答錯的題目</h3><ol class="miss">${top || "<li>目前沒有答錯紀錄</li>"}</ol>` : `<p class="hint">還沒有作答紀錄，先去玩一個單元，報告就會出現。</p>`}`;
+  const c = $("btnClearLog"); c.textContent = "清除紀錄"; delete c.dataset.sure;
+  $("ovReport").hidden = false; $("repBody").scrollTop = 0;
+  $("btnRepBack").focus();
+}
+$("btnRepBack").onclick = openUnits;
+$("btnClearLog").onclick = e => {
+  const b = e.currentTarget;
+  if (b.dataset.sure) { LOG = []; store("drugCatchLog", LOG); openReport(); }
+  else { b.dataset.sure = 1; b.textContent = "再按一次確認"; }
+};
+
 let SEL = null;
 function updateGo() { $("goLabel").textContent = `單元 ${SEL + 1}：${UNITS[SEL].name}`; }
 $("unitList").addEventListener("click", e => {
@@ -788,7 +886,7 @@ $("unitList").addEventListener("click", e => {
 $("unitList").addEventListener("dblclick", e => {
   const b = e.target.closest("button[data-i]"); if (b && !b.disabled) { BGM.start(); startUnit(+b.dataset.i); }
 });
-function hideAll() { ["ovStart", "ovSetup", "ovUnits", "ovFeedback", "ovEnd", "ovPause"].forEach(id => $(id).hidden = true); }
+function hideAll() { ["ovStart", "ovSetup", "ovUnits", "ovFeedback", "ovEnd", "ovPause", "ovReport"].forEach(id => $(id).hidden = true); }
 
 
 // ---------- 背景音樂(Web Audio 即時產生) ----------
