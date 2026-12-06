@@ -74,6 +74,8 @@ h2{font-size:20px;margin:0 0 10px}
 .lv b{font-size:17px;line-height:1.3}
 .lv{text-align:center;align-items:center}
 .lv .bar{width:100%}
+.lv .me{display:block;font-size:12px;font-weight:600;color:var(--soft);margin-top:-2px}
+.lv .me em{font-style:normal}.lv .me .f1{color:var(--no)}.lv .me .f2{color:light-dark(#c77700,#ffb340)}.lv .me .f3{color:var(--ok)}
 .lv2{display:block;font-size:14px;white-space:nowrap;line-height:1.35}
 .lv small{color:var(--soft);font-size:13px}
 .bar{height:6px;border-radius:9px;background:var(--line);overflow:hidden}
@@ -231,27 +233,33 @@ function tray(n){
 function stat(ch){const L=LOG.filter(r=>r.m==="quiz"&&r.c===ch);const ok=L.filter(r=>r.ok).length;return{n:L.length,p:L.length?Math.round(ok/L.length*100):0}}
 function levels(){
   quit();view="levels";tabs("quiz");tray(0);
-  $("card").innerHTML=`<h2 class="levels-h">選一個主題闖關</h2><p class="pre" style="margin:0 0 14px;color:var(--soft)">每關隨機${ROUND}題歷屆試題，答錯的題目會自動存進「錯題複習」。</p><div class="levels">${CH.map(c=>{const s=stat(c.name);return`<button class="lv" data-c="${esc(c.name)}"><b>${lvName(c.name)}</b><small>${c.n}題${s.n?`，正確率${s.p}%`:""}</small><div class="bar"><i style="width:${s.p}%"></i></div></button>`}).join("")}</div>`;
+  $("card").innerHTML=`<h2 class="levels-h">選一個主題闖關</h2><p class="pre" style="margin:0 0 14px;color:var(--soft)">每關隨機${ROUND}題歷屆試題，答錯的題目會自動存進「錯題複習」。</p><div class="levels">${CH.map(c=>{const s=stat(c.name);return`<button class="lv" data-c="${esc(c.name)}"><b>${lvName(c.name)}</b><small>${c.n}題${s.n?`，正確率${s.p}%`:""}</small>${meLine(c.name)}<div class="bar"><i style="width:${s.p}%"></i></div></button>`}).join("")}</div>`;
   $("card").querySelectorAll(".lv").forEach(b=>b.onclick=()=>startChap(b.dataset.c));
 }
 // 單元框內名稱：糖漿劑、酏劑一行，醑劑、酊劑一行，字小一點
+// 年度顯示：「114-2」→「114年第2次」
+const yearLabel=x=>{const m=/^(\d+)-(\d)$/.exec(x);return m?`${m[1]}年第${m[2]}次`:x};
+// 單元框：最佳成績與自評熟悉度(存在這台裝置)
+let BEST=ls.get("aphar_best",{}),FAM=ls.get("aphar_fam",{});
+const FAMT=["","還不熟","大概懂","很有把握"];
+function meLine(c){const b=BEST[c],f=FAM[c];if(!b&&!f)return"";return`<span class="me">${b?`最佳 ${b.ok}/${b.n}`:""}${b&&f?"・":""}${f?`<em class="f${f}">${FAMT[f]}</em>`:""}</span>`}
 function lvName(n){return n==="糖漿劑、酏劑、醑劑、酊劑"?`<span class="lv2">糖漿劑、酏劑</span><span class="lv2">醑劑、酊劑</span>`:esc(n)}
 function startChap(c){chap=c;queue=shuffle(BANK.filter(q=>q.c===c)).slice(0,ROUND);i=0;res=[];score=0;combo=0;view="quiz";begin(c);show()}
 function show(){
   answered=false;tray(queue.length);const c=$("card");
   if(i>=queue.length){
     const n=res.filter(x=>x).length;
-    if(live){record({m:"end",c:chap||"分類點選",n:queue.length,ok:n,score,dur:Math.round((Date.now()-t0)/1000)});live=false}
+    if(live){record({m:"end",c:chap||"分類點選",n:queue.length,ok:n,score,dur:Math.round((Date.now()-t0)/1000)});live=false;if(view==="quiz"&&chap&&chap!==RV){const b=BEST[chap];if(!b||n/queue.length>b.ok/b.n){BEST[chap]={ok:n,n:queue.length};ls.set("aphar_best",BEST)}}}
     c.innerHTML=`<div class="end"><p class="qn" style="justify-content:center">${esc(chap||"分類點選")}，本關結束</p><div class="big">${n}/${queue.length}</div><p class="q">總分${score}分</p><div class="rate" id="rate"><p class="qn" style="justify-content:center">${chap===RV?"這些錯題你有多熟？":"這個單元你有多熟？"}</p><div class="chips self">${["還不熟","大概懂","很有把握"].map((t,k)=>`<button class="chip" data-s="${k+1}" aria-pressed="false">${t}</button>`).join("")}</div><textarea id="rtxt" placeholder="這關最想記住的一個重點是？(選填)" maxlength="200"></textarea><button class="next ghost" id="rsend">記下來</button></div><button class="next" id="again">再玩一次</button>${view==="quiz"&&chap!==RV&&WRONG_IDS().length?`<button class="next ghost" id="towrong">去錯題複習(${WRONG_IDS().length}題)</button>`:""}<button class="next ghost" id="back">回主題列表</button></div>`;
     let star=0;c.querySelectorAll(".self .chip").forEach(b=>b.onclick=()=>{star=+b.dataset.s;c.querySelectorAll(".self .chip").forEach(x=>x.setAttribute("aria-pressed",x===b))});
-    $("rsend").onclick=()=>{if(!star){$("rsend").textContent="請先選一個熟悉程度";return}record({m:"rate",c:chap||"分類點選",star,txt:$("rtxt").value.trim()});$("rate").innerHTML=`<p class="thanks" style="text-align:center">${["已記下，這個單元再多練幾次就會熟！","已記下，再複習一下錯題就更穩了！","已記下，很有把握，繼續保持！"][star-1]}</p>`};
+    $("rsend").onclick=()=>{if(!star){$("rsend").textContent="請先選一個熟悉程度";return}record({m:"rate",c:chap||"分類點選",star,txt:$("rtxt").value.trim()});if(chap&&chap!==RV){FAM[chap]=star;ls.set("aphar_fam",FAM)}$("rate").innerHTML=`<p class="thanks" style="text-align:center">${["已記下，這個單元再多練幾次就會熟！","已記下，再複習一下錯題就更穩了！","已記下，很有把握，繼續保持！"][star-1]}</p>`};
     $("again").onclick=()=>view==="sort"?startSort():chap===RV?startReview():startChap(chap);$("back").onclick=()=>view==="sort"?startSort():chap===RV?wrongPage():levels();
     if($("towrong"))$("towrong").onclick=wrongPage;
     if(chap===RV){$("again").textContent=WRONG_IDS().length?"再複習一次":"錯題都複習完了";$("again").disabled=!WRONG_IDS().length;$("back").textContent="回錯題複習"}return;
   }
   const q=queue[i];
   if(view==="quiz"){
-    c.innerHTML=`<div class="qn"><span>${esc(chap)}，第${i+1}題，共${queue.length}題</span><span class="tag">${esc(q.x)}</span></div><p class="q">${esc(q.q)}</p>${q.p.map(t=>`<p class="pre">${esc(t)}</p>`).join("")}${q.img&&q.img.length?`<div class="qimgs">${q.img.map(u=>`<img src="${esc(u)}" alt="題目附圖">`).join("")}</div>`:""}<div class="opts">${q.o.map((t,k)=>`<button class="opt" data-k="${k}"><i>(${"ABCD"[k]})</i><span>${esc(t)}</span></button>`).join("")}</div><button class="flag" id="flag">這題怪怪的？回報給老師</button><div id="flagbox"></div><div id="fbx"></div>`;
+    c.innerHTML=`<div class="qn"><span>${esc(chap)}，第${i+1}題，共${queue.length}題</span><span class="tag">${esc(yearLabel(q.x))}</span></div><p class="q">${esc(q.q)}</p>${q.p.map(t=>`<p class="pre">${esc(t)}</p>`).join("")}${q.img&&q.img.length?`<div class="qimgs">${q.img.map(u=>`<img src="${esc(u)}" alt="題目附圖">`).join("")}</div>`:""}<div class="opts">${q.o.map((t,k)=>`<button class="opt" data-k="${k}"><i>(${"ABCD"[k]})</i><span>${esc(t)}</span></button>`).join("")}</div><button class="flag" id="flag">這題怪怪的？回報給老師</button><div id="flagbox"></div><div id="fbx"></div>`;
     $("flag").onclick=()=>flagQ(q);
   }else{
     c.innerHTML=`<div class="qn"><span>第${i+1}個，共${queue.length}個，它屬於哪一類？</span></div><p class="item">${esc(q.n)}</p><p class="sub">${esc(q.s)}</p><div class="opts three">${CATS.map((t,k)=>`<button class="opt" data-k="${k}">${t}</button>`).join("")}</div><div id="fbx"></div>`;
