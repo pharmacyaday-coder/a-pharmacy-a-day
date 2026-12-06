@@ -40,6 +40,7 @@ h2{font-size:20px;margin:0 0 10px}
 .qn{font-size:14px;color:var(--soft);font-weight:700;display:flex;justify-content:space-between;gap:8px;flex-wrap:wrap}
 .tag{background:color-mix(in srgb,var(--a) 15%,transparent);color:var(--a);border-radius:999px;padding:0 10px;white-space:nowrap}
 .q{font-size:20px;font-weight:700;line-height:1.45;margin:8px 0 0;overflow-wrap:anywhere}
+.levels-h{text-align:center}
 .pre{margin:6px 0 0;font-size:16px;overflow-wrap:anywhere}
 .qimgs{display:grid;grid-template-columns:repeat(auto-fit,minmax(140px,1fr));gap:8px;margin-top:12px}
 .qimgs img{display:block;width:100%;height:auto;background:#fff;border:1px solid var(--line);border-radius:10px;padding:4px}
@@ -71,6 +72,8 @@ h2{font-size:20px;margin:0 0 10px}
 .lv{font:inherit;text-align:left;border:2px solid var(--line);background:var(--card);color:var(--ink);border-radius:16px;padding:12px 14px;cursor:pointer;min-height:84px;display:flex;flex-direction:column;justify-content:space-between;gap:6px}
 .lv:hover{border-color:var(--a)}
 .lv b{font-size:17px;line-height:1.3}
+.lv{text-align:center;align-items:center}
+.lv .bar{width:100%}
 .lv small{color:var(--soft);font-size:13px}
 .bar{height:6px;border-radius:9px;background:var(--line);overflow:hidden}
 .bar i{display:block;height:100%;background:var(--ok)}
@@ -179,7 +182,7 @@ function tray(n){
 function stat(ch){const L=LOG.filter(r=>r.m==="quiz"&&r.c===ch);const ok=L.filter(r=>r.ok).length;return{n:L.length,p:L.length?Math.round(ok/L.length*100):0}}
 function levels(){
   quit();view="levels";tabs("quiz");tray(0);
-  $("card").innerHTML=`<h2>選一個主題闖關</h2><p class="pre" style="margin:0 0 14px;color:var(--soft)">每關隨機${ROUND}題歷屆試題，答錯的題目會自動存進「錯題複習」。</p><div class="levels">${CH.map(c=>{const s=stat(c.name);return`<button class="lv" data-c="${esc(c.name)}"><b>${esc(c.name)}</b><small>${c.n}題${s.n?`，正確率${s.p}%`:""}</small><div class="bar"><i style="width:${s.p}%"></i></div></button>`}).join("")}</div>`;
+  $("card").innerHTML=`<h2 class="levels-h">選一個主題闖關</h2><p class="pre" style="margin:0 0 14px;color:var(--soft)">每關隨機${ROUND}題歷屆試題，答錯的題目會自動存進「錯題複習」。</p><div class="levels">${CH.map(c=>{const s=stat(c.name);return`<button class="lv" data-c="${esc(c.name)}"><b>${esc(c.name)}</b><small>${c.n}題${s.n?`，正確率${s.p}%`:""}</small><div class="bar"><i style="width:${s.p}%"></i></div></button>`}).join("")}</div>`;
   $("card").querySelectorAll(".lv").forEach(b=>b.onclick=()=>startChap(b.dataset.c));
 }
 function startChap(c){chap=c;queue=shuffle(BANK.filter(q=>q.c===c)).slice(0,ROUND);i=0;res=[];score=0;combo=0;view="quiz";begin(c);show()}
