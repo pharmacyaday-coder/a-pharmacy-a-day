@@ -122,7 +122,7 @@ h2{font-size:20px;margin:0 0 10px}
 
 /* ===== Apple 風格(款式 E)：淺灰底、白卡片、置中標題、分段控制 ===== */
 :root{--bg:light-dark(#f2f2f7,#000);--card:light-dark(#fff,#1c1c1e);--ink:light-dark(#1c1c1e,#f2f2f7);--soft:light-dark(#8e8e93,#98989d);--line:light-dark(#e5e5ea,#38383a);--a:light-dark(#0b3550,#7cb8e8);--b:light-dark(#0b3550,#7cb8e8);--ok:light-dark(#34c759,#30d158);--okbg:light-dark(#e9f8ed,#11291a);--no:light-dark(#ff3b30,#ff453a);--nobg:light-dark(#fdeceb,#2c1312);--fill:light-dark(#f2f2f7,#2c2c2e);--shadow:0 1px 2px rgba(0,0,0,.06),0 4px 14px rgba(0,0,0,.04)}
-body{font-family:-apple-system,BlinkMacSystemFont,"PingFang TC","Noto Sans TC",system-ui,sans-serif}
+body{font-family:"HalfDot",-apple-system,BlinkMacSystemFont,"PingFang TC","Noto Sans TC",system-ui,sans-serif}
 header{flex-direction:column;justify-content:center;align-items:stretch;gap:0;text-align:center}
 .eyebrow{margin:0;font-size:13px;font-weight:600;color:var(--soft);letter-spacing:.02em}
 h1{font-size:34px;font-weight:800;letter-spacing:-.01em;margin:4px 0 14px}
@@ -164,6 +164,21 @@ h1{font-size:34px;font-weight:800;letter-spacing:-.01em;margin:4px 0 14px}
 .theme span{display:flex;align-items:center;gap:4px;font-size:13px;font-weight:600;padding:5px 11px;border-radius:999px;color:var(--soft);white-space:nowrap}
 .theme span.on{background:light-dark(#fff,#f2f2f7);color:#1c1c1e;box-shadow:0 1px 4px rgba(0,0,0,.18)}
 .theme:focus-visible{outline:3px solid var(--a);outline-offset:2px}
+@font-face{font-family:"HalfDot";src:local("Helvetica Neue"),local("Helvetica"),local("Arial"),local("Roboto"),local("Segoe UI");unicode-range:U+00B7}
+/* ===== 科目配色：底色、標題、主題卡片都帶科目色 ===== */
+:root{--bg:light-dark(color-mix(in srgb,var(--a) 9%,#f7f7f9),color-mix(in srgb,var(--a) 14%,#000));--fill:light-dark(color-mix(in srgb,var(--a) 10%,#fff),color-mix(in srgb,var(--a) 16%,#1c1c1e));--line:light-dark(color-mix(in srgb,var(--a) 22%,#e5e5ea),color-mix(in srgb,var(--a) 28%,#38383a))}
+body{background:var(--bg)}
+h1{color:var(--a)}
+.stat b{color:var(--a)}
+.tabs{background:light-dark(color-mix(in srgb,var(--a) 16%,#e9e9ee),color-mix(in srgb,var(--a) 22%,#2c2c2e))}
+.tabs button[aria-pressed=true]{color:var(--a)}
+.card{border-top:5px solid var(--a)}
+.levels-h{color:var(--a)}
+.lv b{color:light-dark(color-mix(in srgb,var(--a) 70%,#000),color-mix(in srgb,var(--a) 60%,#fff))}
+.theme{background:light-dark(color-mix(in srgb,var(--a) 16%,#e9e9ee),color-mix(in srgb,var(--a) 22%,#2c2c2e))}
+.who{justify-content:center;font-size:16px;font-weight:700;color:var(--a)}.who input{max-width:150px;text-align:center;font-weight:600}
+.card:has(.intro){container-type:inline-size}
+.intro{margin:0 0 14px;color:var(--soft);text-align:center;white-space:nowrap;font-size:min(16px,calc(100cqw/22.5))}
 </style>
 
 <div class="wrap">
@@ -180,7 +195,7 @@ h1{font-size:34px;font-weight:800;letter-spacing:-.01em;margin:4px 0 14px}
     <button id="t-wrong" aria-pressed="false">錯題複習</button>
     <button id="t-rep" aria-pressed="false">學習報告</button>
   </div>
-  <label class="who" for="stu">暱稱 <input id="stu" placeholder="輸入暱稱" maxlength="20"></label>
+  <label class="who" for="stu">我是 <input id="stu" placeholder="你的名字" maxlength="20"> 藥師</label>
   <div class="tray" id="tray" aria-label="進度"></div>
   <div class="card" id="card"><p class="q">題庫載入中…</p></div>
   <p class="sig">A'phar</p>
@@ -247,7 +262,7 @@ function tray(n){
 function stat(ch){const L=LOG.filter(r=>r.m==="quiz"&&r.c===ch);const ok=L.filter(r=>r.ok).length;return{n:L.length,p:L.length?Math.round(ok/L.length*100):0}}
 function levels(){
   quit();view="levels";tabs("quiz");tray(0);
-  $("card").innerHTML=`<h2 class="levels-h">選一個主題闖關</h2><p class="pre" style="margin:0 0 14px;color:var(--soft)">每關隨機${ROUND}題歷屆試題，答錯的題目會自動存進「錯題複習」。</p><div class="levels">${CH.map(c=>{const s=stat(c.name);return`<button class="lv" data-c="${esc(c.name)}"><b>${lvName(c.name)}</b><small>${c.n}題${s.n?`，正確率${s.p}%`:""}</small>${meLine(c.name)}<div class="bar"><i style="width:${s.p}%"></i></div></button>`}).join("")}</div>`;
+  $("card").innerHTML=`<p class="pre intro">每關隨機歷屆試題，錯題自動存進「錯題複習」</p><div class="levels">${CH.map(c=>{const s=stat(c.name);return`<button class="lv" data-c="${esc(c.name)}"><b>${lvName(c.name)}</b><small>${c.n}題${s.n?`，正確率${s.p}%`:""}</small>${meLine(c.name)}<div class="bar"><i style="width:${s.p}%"></i></div></button>`}).join("")}</div>`;
   $("card").querySelectorAll(".lv").forEach(b=>b.onclick=()=>startChap(b.dataset.c));
 }
 // 單元框內名稱：糖漿劑、酏劑一行，醑劑、酊劑一行，字小一點
@@ -278,7 +293,7 @@ async function shareCard(unit,ok,total,pts){
   try{if(navigator.canShare&&navigator.canShare({files:[file]})){await navigator.share({files:[file],title:"藥劑隨手練"});return}}catch(e){if(e&&e.name==="AbortError")return}
   const a=document.createElement("a");a.href=URL.createObjectURL(blob);a.download=file.name;document.body.appendChild(a);a.click();a.remove();setTimeout(()=>URL.revokeObjectURL(a.href),4000);
 }
-function lvName(n){return n==="糖漿劑、酏劑、醑劑、酊劑"?`<span class="lv2">糖漿劑、酏劑</span><span class="lv2">醑劑、酊劑</span>`:esc(n)}
+function lvName(n){return n==="糖漿劑、酏劑、醑劑、酊劑"?`<span class="lv2">糖漿劑·酏劑</span><span class="lv2">醑劑·酊劑</span>`:esc(n.replace(/、/g,"·"))}
 function startChap(c){chap=c;queue=shuffle(BANK.filter(q=>q.c===c)).slice(0,ROUND);i=0;res=[];score=0;combo=0;view="quiz";begin(c);show()}
 function show(){
   answered=false;tray(queue.length);const c=$("card");
@@ -295,7 +310,7 @@ function show(){
   }
   const q=queue[i];
   if(view==="quiz"){
-    c.innerHTML=`<div class="qn"><span>${esc(chap)}，第${i+1}題，共${queue.length}題</span><span class="tag">${esc(yearLabel(q.x))}</span></div><p class="q">${esc(q.q)}</p>${q.p.map(t=>`<p class="pre">${esc(t)}</p>`).join("")}${q.img&&q.img.length?`<div class="qimgs">${q.img.map(u=>`<img src="${esc(u)}" alt="題目附圖">`).join("")}</div>`:""}<div class="opts">${q.o.map((t,k)=>`<button class="opt" data-k="${k}"><i>(${"ABCD"[k]})</i><span>${esc(t)}</span></button>`).join("")}</div><button class="flag" id="flag">這題怪怪的？回報給老師</button><div id="flagbox"></div><div id="fbx"></div>`;
+    c.innerHTML=`<div class="qn"><span>${esc(chap)}，第${i+1}題，共${queue.length}題</span><span class="tag">${esc(yearLabel(q.x))}</span></div><p class="q">${esc(q.q)}</p>${q.p.map(t=>`<p class="pre">${esc(t)}</p>`).join("")}${q.img&&q.img.length?`<div class="qimgs">${q.img.map(u=>`<img src="${esc(u)}" alt="題目附圖">`).join("")}</div>`:""}<div class="opts">${q.o.map((t,k)=>`<button class="opt" data-k="${k}"><i>(${"ABCD"[k]})</i><span>${esc(t)}</span></button>`).join("")}</div><button class="flag" id="flag">這題怪怪的？我要回報</button><div id="flagbox"></div><div id="fbx"></div>`;
     $("flag").onclick=()=>flagQ(q);
   }else{
     c.innerHTML=`<div class="qn"><span>第${i+1}個，共${queue.length}個，它屬於哪一類？</span></div><p class="item">${esc(q.n)}</p><p class="sub">${esc(q.s)}</p><div class="opts three">${CATS.map((t,k)=>`<button class="opt" data-k="${k}">${t}</button>`).join("")}</div><div id="fbx"></div>`;
