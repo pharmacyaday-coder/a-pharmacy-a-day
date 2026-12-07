@@ -1,0 +1,279 @@
+<!doctype html>
+<html lang="zh-Hant">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="robots" content="noindex">
+<title>歷屆實戰</title>
+<meta name="description" content="藥師國考一階歷屆整份考卷，限時作答，完全比照國考。">
+<style>
+/* 歷屆實戰：整份歷屆考卷限時作答，風格沿用隨手練(淺灰底、白卡片、科目色) */
+:root{color-scheme:light dark;
+  --a:#b86b3c;
+  --bg:light-dark(color-mix(in srgb,var(--a) 8%,#f7f7f9),color-mix(in srgb,var(--a) 12%,#000));
+  --card:light-dark(#fff,#1c1c1e);--ink:light-dark(#1c1c1e,#f2f2f7);--soft:light-dark(#6e6e73,#a1a1a6);
+  --fill:light-dark(color-mix(in srgb,var(--a) 9%,#fff),color-mix(in srgb,var(--a) 15%,#1c1c1e));
+  --line:light-dark(color-mix(in srgb,var(--a) 20%,#e5e5ea),color-mix(in srgb,var(--a) 26%,#38383a));
+  --ok:light-dark(#1e8e3e,#4cd27a);--okbg:light-dark(#e6f6ea,#12301c);--no:light-dark(#d93025,#ff6b5e);--nobg:light-dark(#fdecea,#3a1512);
+  --pick:light-dark(color-mix(in srgb,var(--a) 16%,#fff),color-mix(in srgb,var(--a) 30%,#1c1c1e));
+  --shadow:0 1px 3px rgba(0,0,0,.08),0 4px 14px rgba(0,0,0,.05)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+:root[data-p="1"]{--a:light-dark(#d9730d,#ff9f43)}
+:root[data-p="2"]{--a:light-dark(#2f9a4f,#5fd284)}
+:root[data-p="3"]{--a:light-dark(#1f4e8c,#6ea8ff)}
+*{box-sizing:border-box;min-width:0}
+html{-webkit-text-size-adjust:100%}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.6 -apple-system,BlinkMacSystemFont,"PingFang TC","Noto Sans TC","Microsoft JhengHei",system-ui,sans-serif;overflow-x:clip}
+button{font:inherit;color:inherit}
+.wrap{max-width:640px;margin:0 auto;padding:16px max(16px,env(safe-area-inset-right,0px)) 40px max(16px,env(safe-area-inset-left,0px))}
+.topbar{display:flex;justify-content:space-between;align-items:center;gap:8px;min-height:36px}
+.back{border:0;background:transparent;color:var(--a);font-weight:700;font-size:16px;padding:6px 0;min-height:44px;cursor:pointer}
+.theme{display:flex;gap:2px;padding:3px;border:0;border-radius:999px;background:var(--fill);cursor:pointer;margin-left:auto}
+.theme span{font-size:13px;font-weight:600;padding:5px 11px;border-radius:999px;color:var(--soft);white-space:nowrap}
+.theme span.on{background:light-dark(#fff,#f2f2f7);color:#1c1c1e;box-shadow:0 1px 4px rgba(0,0,0,.18)}
+header{text-align:center;margin:4px 0 16px}
+.eyebrow{margin:0;font-size:13px;font-weight:600;color:var(--soft);letter-spacing:.04em}
+h1{font-size:32px;font-weight:800;margin:2px 0 6px;color:var(--a);letter-spacing:-.01em}
+.lead{margin:0;color:var(--soft);font-size:15px}
+.who{display:flex;justify-content:center;align-items:center;gap:8px;margin:12px 0 0;font-weight:700;color:var(--a)}
+.who input{font:inherit;font-size:16px;max-width:150px;text-align:center;padding:6px 10px;border:0;border-radius:10px;background:var(--card);color:var(--ink);box-shadow:var(--shadow)}
+.card{background:var(--card);border-radius:20px;box-shadow:var(--shadow);border-top:5px solid var(--a);padding:18px 16px}
+.list{display:grid;gap:10px}
+.pick{display:block;width:100%;text-align:left;border:0;border-radius:16px;background:var(--card);box-shadow:var(--shadow);padding:14px 16px;cursor:pointer;border-left:6px solid var(--c,var(--a))}
+.pick:hover:not(:disabled){box-shadow:0 0 0 2px var(--c,var(--a))}
+.pick:disabled{cursor:default;opacity:.6}
+.pick b{display:block;font-size:19px;color:var(--c,var(--a))}
+.pick span{display:block;color:var(--soft);font-size:14px}
+.pick em{font-style:normal;font-weight:700;color:var(--ink)}
+.p1{--c:light-dark(#d9730d,#ff9f43)}.p2{--c:light-dark(#2f9a4f,#5fd284)}.p3{--c:light-dark(#1f4e8c,#6ea8ff)}
+.yr{display:flex;justify-content:space-between;align-items:center;gap:10px}
+.yr .r{text-align:right;flex:none}
+.badge{display:inline-block;font-size:13px;font-weight:700;border-radius:999px;padding:1px 10px;background:var(--fill);color:var(--a)}
+.badge.go{background:var(--a);color:light-dark(#fff,#111)}
+.note{font-size:13px;color:var(--soft);margin:14px 0 0}
+.btn{display:block;width:100%;border:0;border-radius:14px;min-height:52px;font-weight:800;font-size:17px;background:var(--a);color:light-dark(#fff,#111);cursor:pointer;margin-top:10px}
+.btn.ghost{background:transparent;color:var(--a);border:1.5px solid var(--a)}
+.btn:focus-visible,.opt:focus-visible,.pick:focus-visible,.pal button:focus-visible{outline:3px solid var(--a);outline-offset:2px}
+.rules{margin:0;padding-left:1.2em;display:grid;gap:6px}
+/* 作答 */
+.bar{position:sticky;top:0;z-index:5;background:color-mix(in srgb,var(--bg) 92%,transparent);backdrop-filter:blur(8px);-webkit-backdrop-filter:blur(8px);margin:0 -16px 12px;padding:8px 16px;display:grid;grid-template-columns:auto 1fr auto;gap:8px;align-items:center;border-bottom:1px solid var(--line)}
+.clock{font-variant-numeric:tabular-nums;font-weight:800;font-size:20px;color:var(--a)}
+.clock.low{color:var(--no)}
+.done{font-size:14px;color:var(--soft);text-align:center;white-space:nowrap}
+.sbtn{border:0;border-radius:10px;background:var(--a);color:light-dark(#fff,#111);font-weight:800;padding:8px 14px;min-height:40px;cursor:pointer}
+.qhead{display:flex;justify-content:space-between;align-items:center;gap:8px;margin-bottom:6px}
+.qno{font-weight:800;color:var(--a);font-size:18px}
+.mark{border:1.5px solid var(--line);background:transparent;border-radius:999px;padding:4px 12px;font-size:14px;cursor:pointer;min-height:36px;color:var(--soft)}
+.mark[aria-pressed=true]{border-color:light-dark(#c77700,#ffb340);color:light-dark(#c77700,#ffb340);font-weight:700}
+.stem{font-size:18px;line-height:1.65;overflow-wrap:anywhere}
+.stem p{margin:0 0 6px}
+.tagq{display:inline-block;font-weight:800;color:var(--no);white-space:nowrap}
+.fig{display:block;max-width:100%;height:auto;background:#fff;border-radius:8px;padding:4px;margin:6px 0}
+img.il{height:auto;vertical-align:middle;background:#fff;border-radius:3px;max-width:100%}
+.tb{border-collapse:collapse;margin:6px 0;font-size:15px;max-width:100%;display:block;overflow-x:auto}
+.tb td{border:1px solid var(--line);padding:4px 8px;white-space:nowrap}
+sub,sup{font-size:.72em;line-height:0}
+.opts{display:grid;gap:10px;margin-top:14px}
+.opt{display:flex;gap:10px;align-items:flex-start;text-align:left;width:100%;min-height:52px;padding:11px 14px;border-radius:14px;border:1.5px solid var(--line);background:var(--card);cursor:pointer;font-size:17px;line-height:1.55;overflow-wrap:anywhere}
+.opt>i{font-style:normal;font-weight:900;color:var(--soft);flex:none}
+.opt>div{flex:1}
+.opt p{margin:0}
+.opt.sel{background:var(--pick);border-color:var(--a)}
+.opt.sel>i{color:var(--a)}
+.opt.ok{background:var(--okbg);border-color:var(--ok)}.opt.ok>i{color:var(--ok)}
+.opt.no{background:var(--nobg);border-color:var(--no)}.opt.no>i{color:var(--no)}
+.opt:disabled{cursor:default}
+.nav{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-top:14px}
+.nav .btn{margin:0}
+.pal{display:grid;grid-template-columns:repeat(8,minmax(0,1fr));gap:6px}
+.pal button{border:1.5px solid var(--line);background:var(--card);border-radius:10px;min-height:40px;font-size:14px;font-weight:700;cursor:pointer;font-variant-numeric:tabular-nums;position:relative;padding:0}
+.pal button.a{background:var(--a);border-color:var(--a);color:light-dark(#fff,#111)}
+.pal button.cur{box-shadow:0 0 0 3px color-mix(in srgb,var(--a) 40%,transparent)}
+.pal button.f::after{content:"";position:absolute;top:3px;right:3px;width:7px;height:7px;border-radius:50%;background:light-dark(#c77700,#ffb340)}
+.pal button.ok{background:var(--okbg);border-color:var(--ok);color:var(--ok)}
+.pal button.no{background:var(--nobg);border-color:var(--no);color:var(--no)}
+.pal button.blank{border-style:dashed;color:var(--soft)}
+.legend{display:flex;flex-wrap:wrap;gap:12px;font-size:13px;color:var(--soft);margin:10px 0 0}
+dialog{border:0;border-radius:20px;padding:18px 16px;background:var(--card);color:var(--ink);width:min(560px,calc(100vw - 24px));box-shadow:0 10px 40px rgba(0,0,0,.3)}
+dialog::backdrop{background:rgba(0,0,0,.4)}
+dialog h2{margin:0 0 10px;font-size:19px}
+/* 成績 */
+.big{font-size:64px;font-weight:900;line-height:1;color:var(--a);text-align:center;font-variant-numeric:tabular-nums}
+.sub{text-align:center;color:var(--soft);margin:6px 0 0}
+.kpis{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px;margin:16px 0 4px}
+.kpi{background:var(--fill);border-radius:14px;padding:8px 4px;text-align:center}
+.kpi b{display:block;font-size:20px;font-variant-numeric:tabular-nums}
+.kpi span{font-size:12px;color:var(--soft)}
+.rv{border-top:1px solid var(--line);padding-top:14px;margin-top:14px}
+.your{font-size:14px;margin:8px 0 0;color:var(--soft)}
+.fb{margin-top:12px;border-radius:14px;padding:12px 14px;font-weight:700}
+.fb.ok{background:var(--okbg);color:var(--ok)}.fb.no{background:var(--nobg);color:var(--no)}
+.seg{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:0;background:var(--fill);border-radius:10px;padding:2px;margin:14px 0 0}
+.seg button{border:0;background:transparent;border-radius:8px;min-height:38px;font-size:14px;font-weight:600;cursor:pointer}
+.seg button[aria-pressed=true]{background:var(--card);color:var(--a);box-shadow:0 2px 6px rgba(0,0,0,.12)}
+.empty{text-align:center;color:var(--soft);padding:20px 0}
+@media(max-width:380px){.pal{grid-template-columns:repeat(6,minmax(0,1fr))}.stem{font-size:17px}.opt{font-size:16px}}
+</style>
+</head>
+<body>
+<div class="wrap" id="app"></div>
+<script>
+const $=id=>document.getElementById(id);
+const app=$("app");
+const ls={get(k,d){try{const v=localStorage.getItem(k);return v?JSON.parse(v):d}catch(e){return d}},set(k,v){try{localStorage.setItem(k,JSON.stringify(v))}catch(e){}},del(k){try{localStorage.removeItem(k)}catch(e){}}};
+const esc=s=>String(s).replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
+const PAPERS={1:{name:"藥學(一)",sub:"藥理學與藥物化學"},2:{name:"藥學(二)",sub:"藥物分析與生藥學(含中藥學)"},3:{name:"藥學(三)",sub:"藥劑學與生物藥劑學"}};
+const L="ABCD";
+// 使用紀錄：與隨手練共用同一個回報網址、暱稱與裝置代號
+const REPORT_URL="https://script.google.com/macros/s/AKfycbx_n9Qw4utyxNJ2COu54wXA_fpcBXH9PKNWPjnCG7eMbVNzidgLmZnffTdERiet-r7K/exec";
+const DEV=(()=>{let d=ls.get("aphar_dev","");if(!/^[a-z0-9]{4}$/.test(d)){d=Math.random().toString(36).slice(2,6).padEnd(4,"0");ls.set("aphar_dev",d)}return d})();
+function record(r){r.stu=ls.get("aphar_stu","")||("未命名-"+DEV);r.t=new Date().toISOString();r.src="歷屆實戰";if(!REPORT_URL)return;const body=JSON.stringify(r);try{if(!(navigator.sendBeacon&&navigator.sendBeacon(REPORT_URL,body)))fetch(REPORT_URL,{method:"POST",mode:"no-cors",body})}catch(e){}}
+
+let INDEX=[],EX=null,ST=null,cur=0,tick=null,view=null;
+const BEST=()=>ls.get("aphar_exam_best",{});
+const yearLabel=y=>{const [a,b]=y.split("-");return `${a}年第${b==="1"?"一":"二"}次`};
+const examName=m=>`${yearLabel(m.year)} ${PAPERS[m.paper].name}`;
+const secOf=t=>{let s=0;const h=t.match(/(\d+)小時/),m=t.match(/(\d+)分/);if(h)s+=+h[1]*3600;if(m)s+=+m[1]*60;return s||3600};
+const fmt=s=>{s=Math.max(0,Math.round(s));const h=Math.floor(s/3600),m=Math.floor(s%3600/60),x=s%60;return (h?h+":":"")+String(m).padStart(h?2:1,"0")+":"+String(x).padStart(2,"0")};
+function setP(p){if(p)document.documentElement.dataset.p=p;else delete document.documentElement.dataset.p}
+
+function parts(ps,cls){return ps.map(p=>p.i?`<img class="fig" src="img/${esc(p.i)}" style="width:${(p.w*1.43).toFixed(0)}px" alt="題目附圖" loading="lazy">`:`<p>${p.t}</p>`).join("")}
+function stemHTML(q){let h=parts(q.s);if(q.tag){const t=`<span class="tagq">(${esc(q.tag)})</span>`;h=h.replace(/<\/p>(?![\s\S]*<\/p>)/,t+"</p>");if(!/tagq/.test(h))h+=`<p>${t}</p>`}return h}
+const isRight=(q,k)=>k!=null&&q.a.includes(k);
+const scoreOf=(ans)=>EX.q.reduce((s,q,i)=>s+(q.tag==="送分"||isRight(q,ans[i])?1:0),0);
+
+function topbar(back){return `<div class="topbar">${back?`<button class="back" id="back">‹ ${esc(back)}</button>`:""}<button class="theme" id="theme" type="button" role="switch" aria-label="深色模式"><span data-m="light">☀ 淺色</span><span data-m="dark">☾ 深色</span></button></div>`}
+function bindTop(fn){const b=$("back");if(b)b.onclick=fn;themeBtn()}
+
+/* 首頁：選考卷 */
+function home(){stop();setP(null);view="home";
+  const cnt=p=>INDEX.filter(m=>m.paper==p).length;
+  app.innerHTML=topbar()+`<header><p class="eyebrow">A'phar 練功房</p><h1>歷屆實戰</h1><p class="lead">整份歷屆考卷限時作答，完全比照國考</p>
+  <label class="who" for="stu">我是 <input id="stu" placeholder="你的名字" maxlength="20"> 藥師</label></header>
+  <div class="list">${[1,2,3].map(p=>{const n=cnt(p);return `<button class="pick p${p}" data-p="${p}" ${n?"":"disabled"}><b>${PAPERS[p].name}</b><span>${PAPERS[p].sub}</span><span>${n?`共 ${n} 份考卷・每份80題`:"考卷準備中"}</span></button>`}).join("")}</div>
+  <p class="note">題目與答案依考選部公布之試題及更正答案。</p>`;
+  bindTop();$("stu").value=ls.get("aphar_stu","");$("stu").onchange=()=>ls.set("aphar_stu",$("stu").value.trim());
+  app.querySelectorAll(".pick[data-p]").forEach(b=>b.onclick=()=>years(+b.dataset.p));scrollTo(0,0)}
+
+/* 選年份 */
+function years(p){stop();setP(p);view="years";const best=BEST();
+  const list=INDEX.filter(m=>m.paper==p).sort((a,b)=>b.year.localeCompare(a.year));
+  app.innerHTML=topbar("選考卷")+`<header><p class="eyebrow">${esc(PAPERS[p].sub)}</p><h1>${PAPERS[p].name}</h1><p class="lead">選一份考卷開始實戰</p></header>
+  <div class="list">${list.map(m=>{const b=best[m.id],prog=ls.get("aphar_exam_prog_"+m.id,null);
+    const r=prog?`<span class="badge go">作答中</span>`:b?`<span class="badge">最高 ${b.best} 分</span>`:`<span class="badge">未作答</span>`;
+    return `<button class="pick" data-id="${m.id}"><div class="yr"><div><b>${yearLabel(m.year)}</b><span>80題・${esc(m.time)}${b?`・做過 ${b.n} 次`:""}</span></div><div class="r">${r}</div></div></button>`}).join("")}</div>`;
+  bindTop(home);app.querySelectorAll(".pick[data-id]").forEach(b=>b.onclick=()=>open(b.dataset.id));scrollTo(0,0)}
+
+async function load(id){if(EX&&EX.meta.id===id)return EX;const r=await fetch("data/"+id+".json");EX=await r.json();return EX}
+
+/* 考前說明 */
+async function open(id){const m=INDEX.find(x=>x.id===id);await load(id);setP(m.paper);view="intro";
+  const prog=ls.get("aphar_exam_prog_"+id,null),last=ls.get("aphar_exam_last_"+id,null);
+  app.innerHTML=topbar(PAPERS[m.paper].name)+`<header><p class="eyebrow">${esc(PAPERS[m.paper].sub)}</p><h1>${esc(examName(m))}</h1></header>
+  <div class="card"><ul class="rules"><li>共 80 題，考試時間 ${esc(m.time)}，時間到自動交卷。</li><li>可以跳題、改答案，也可以先「標記」再回來看。</li><li>題目標「(送分)」的，考選部一律給分；標「(可選兩項)」的，選到其中任一個就算對。</li><li>離開頁面時計時會暫停，回來可以接著作答。</li></ul>
+  ${prog?`<button class="btn" id="go">繼續作答(剩 ${fmt(prog.left)})</button><button class="btn ghost" id="restart">放棄這次，重新開始</button>`:`<button class="btn" id="go">開始作答</button>`}
+  ${last?`<button class="btn ghost" id="lastrv">看上次的成績與檢討</button>`:""}</div>
+  <p class="note">答案依考選部${esc(m.src)}。</p>`;
+  bindTop(()=>years(m.paper));
+  $("go").onclick=()=>start(id,!prog);
+  if($("restart"))$("restart").onclick=()=>{if(confirm("確定放棄這次作答，從頭開始？")){ls.del("aphar_exam_prog_"+id);start(id,true)}};
+  if($("lastrv"))$("lastrv").onclick=()=>result(last,true);scrollTo(0,0)}
+
+/* 作答 */
+function start(id,fresh){const m=EX.meta;
+  ST=fresh?{id,ans:Array(80).fill(null),flag:Array(80).fill(false),left:secOf(m.time),used:0,sid:Date.now().toString(36)}:ls.get("aphar_exam_prog_"+id);
+  if(fresh)record({m:"start",c:examName(m),sid:ST.sid});
+  cur=ST.cur||0;save();view="exam";renderQ();run()}
+function save(){ST.cur=cur;ls.set("aphar_exam_prog_"+ST.id,ST)}
+function run(){stop();let lastT=Date.now();tick=setInterval(()=>{const now=Date.now(),dt=(now-lastT)/1000;lastT=now;if(document.hidden)return;ST.left-=dt;ST.used+=dt;
+  const c=$("clock");if(c){c.textContent=fmt(ST.left);c.classList.toggle("low",ST.left<300)}
+  if(Math.floor(ST.used)%5===0)save();if(ST.left<=0){submit(true)}},500)}
+function stop(){if(tick)clearInterval(tick);tick=null}
+document.addEventListener("visibilitychange",()=>{if(view==="exam"&&ST)save()});
+addEventListener("pagehide",()=>{if(view==="exam"&&ST)save()});
+
+function renderQ(){const q=EX.q[cur],a=ST.ans[cur];
+  const answered=ST.ans.filter(x=>x!=null).length;
+  app.innerHTML=`<div class="bar"><span class="clock" id="clock">${fmt(ST.left)}</span><span class="done">已答 ${answered}/80</span><button class="sbtn" id="sub">交卷</button></div>
+  <div class="card"><div class="qhead"><span class="qno">第 ${q.n} 題</span><button class="mark" id="mark" aria-pressed="${ST.flag[cur]}">${ST.flag[cur]?"★ 已標記":"☆ 標記"}</button></div>
+  <div class="stem">${stemHTML(q)}</div>
+  <div class="opts">${q.o.map((o,k)=>`<button class="opt${a===k?" sel":""}" data-k="${k}" aria-pressed="${a===k}"><i>(${L[k]})</i><div>${parts(o)}</div></button>`).join("")}</div>
+  <div class="nav"><button class="btn ghost" id="prev" ${cur?"":"disabled"}>‹ 上一題</button><button class="btn" id="next">${cur<79?"下一題 ›":"看題號總覽"}</button></div>
+  <button class="btn ghost" id="palbtn">題號總覽</button></div>`;
+  app.querySelectorAll(".opt").forEach(b=>b.onclick=()=>{const k=+b.dataset.k;ST.ans[cur]=ST.ans[cur]===k?null:k;save();
+    app.querySelectorAll(".opt").forEach(x=>{const on=ST.ans[cur]===+x.dataset.k;x.classList.toggle("sel",on);x.setAttribute("aria-pressed",on)});
+    app.querySelector(".done").textContent=`已答 ${ST.ans.filter(x=>x!=null).length}/80`});
+  $("mark").onclick=()=>{ST.flag[cur]=!ST.flag[cur];save();$("mark").setAttribute("aria-pressed",ST.flag[cur]);$("mark").textContent=ST.flag[cur]?"★ 已標記":"☆ 標記"};
+  $("prev").onclick=()=>go(cur-1);$("next").onclick=()=>cur<79?go(cur+1):palette();
+  $("palbtn").onclick=palette;$("sub").onclick=()=>confirmSubmit();scrollTo(0,0)}
+function go(i){cur=Math.max(0,Math.min(79,i));save();renderQ()}
+function palette(){const d=document.createElement("dialog");
+  d.innerHTML=`<h2>題號總覽</h2><div class="pal">${ST.ans.map((x,i)=>`<button class="${x!=null?"a":""}${ST.flag[i]?" f":""}${i===cur?" cur":""}" data-i="${i}">${i+1}</button>`).join("")}</div>
+  <div class="legend"><span>■ 已作答</span><span>● 已標記</span><span>未答 ${ST.ans.filter(x=>x==null).length} 題</span></div>
+  <button class="btn ghost" id="pclose">關閉</button>`;
+  document.body.appendChild(d);d.showModal();
+  d.querySelectorAll(".pal button").forEach(b=>b.onclick=()=>{d.close();d.remove();go(+b.dataset.i)});
+  d.querySelector("#pclose").onclick=()=>{d.close();d.remove()};d.addEventListener("close",()=>d.remove())}
+function confirmSubmit(){const blank=ST.ans.filter(x=>x==null).length,fl=ST.flag.filter(Boolean).length;
+  const d=document.createElement("dialog");
+  d.innerHTML=`<h2>確定要交卷嗎？</h2><p style="margin:0">${blank?`還有 <b>${blank}</b> 題沒作答。`:"80 題都答完了。"}${fl?`標記了 ${fl} 題。`:""}剩下時間 ${fmt(ST.left)}。</p>
+  <button class="btn" id="yes">交卷</button><button class="btn ghost" id="no">繼續作答</button>`;
+  document.body.appendChild(d);d.showModal();
+  d.querySelector("#yes").onclick=()=>{d.close();d.remove();submit(false)};d.querySelector("#no").onclick=()=>{d.close();d.remove()};d.addEventListener("close",()=>d.remove())}
+function submit(timeup){stop();const m=EX.meta,right=scoreOf(ST.ans);const score=Math.round(right*1.25*100)/100;
+  const res={id:ST.id,ans:ST.ans,right,score,used:Math.round(ST.used),timeup,at:Date.now()};
+  ls.set("aphar_exam_last_"+ST.id,res);ls.del("aphar_exam_prog_"+ST.id);
+  const b=BEST();const o=b[ST.id]||{best:0,n:0};o.best=Math.max(o.best,score);o.n++;o.last=score;b[ST.id]=o;ls.set("aphar_exam_best",b);
+  record({m:"exam",c:examName(m),right,score,blank:ST.ans.filter(x=>x==null).length,dur:res.used,timeup:!!timeup,sid:ST.sid});
+  ST=null;result(res,false,timeup)}
+
+/* 成績與檢討 */
+let RV={res:null,mode:"wrong"};
+function result(res,old,timeup){setP(EX.meta.paper);view="result";RV.res=res;const m=EX.meta;
+  const wrong=EX.q.filter((q,i)=>!(q.tag==="送分"||isRight(q,res.ans[i]))).length,blank=res.ans.filter(x=>x==null).length;
+  app.innerHTML=topbar(PAPERS[m.paper].name)+`<header><p class="eyebrow">${old?"上次成績":"成績"}</p><h1>${esc(examName(m))}</h1></header>
+  <div class="card">${timeup?`<p class="sub" style="margin:0 0 8px;color:var(--no);font-weight:700">時間到，已自動交卷</p>`:""}
+  <div class="big">${res.score}</div><p class="sub">分(每題1.25分)</p>
+  <div class="kpis"><div class="kpi"><b>${res.right}</b><span>答對</span></div><div class="kpi"><b>${wrong-blank}</b><span>答錯</span></div><div class="kpi"><b>${blank}</b><span>未答</span></div></div>
+  <p class="sub">作答時間 ${fmt(res.used)}</p>
+  <button class="btn" id="redo" ${wrong?"":"disabled"}>錯題重練(${wrong}題)</button><button class="btn ghost" id="again">整份重新作答</button></div>
+  <div class="seg" role="group" aria-label="檢討"><button data-v="wrong">錯題</button><button data-v="flag">未答</button><button data-v="all">全部題目</button></div>
+  <div id="rvlist"></div><p class="note">答案依考選部${esc(m.src)}。</p>`;
+  bindTop(()=>years(m.paper));
+  $("redo").onclick=()=>drill(EX.q.map((q,i)=>i).filter(i=>!(EX.q[i].tag==="送分"||isRight(EX.q[i],res.ans[i]))));
+  $("again").onclick=()=>open(m.id);
+  app.querySelectorAll(".seg button").forEach(b=>b.onclick=()=>{RV.mode=b.dataset.v;rvlist()});RV.mode="wrong";rvlist();scrollTo(0,0)}
+function rvlist(){const res=RV.res;app.querySelectorAll(".seg button").forEach(b=>b.setAttribute("aria-pressed",b.dataset.v===RV.mode));
+  const idx=EX.q.map((q,i)=>i).filter(i=>{const q=EX.q[i],ok=q.tag==="送分"||isRight(q,res.ans[i]);return RV.mode==="all"||(RV.mode==="wrong"&&!ok)||(RV.mode==="flag"&&res.ans[i]==null)});
+  $("rvlist").innerHTML=idx.length?idx.map(i=>reviewCard(i,res.ans[i])).join(""):`<p class="empty">${RV.mode==="wrong"?"沒有錯題，太厲害了！":"沒有這類題目"}</p>`}
+function reviewCard(i,a){const q=EX.q[i];
+  return `<div class="card rv" style="margin-top:12px"><div class="qhead"><span class="qno">第 ${q.n} 題</span></div><div class="stem">${stemHTML(q)}</div>
+  <div class="opts">${q.o.map((o,k)=>{const c=q.a.includes(k)||q.tag==="送分"?" ok":(a===k?" no":"");return `<div class="opt${c}"><i>(${L[k]})</i><div>${parts(o)}</div></div>`}).join("")}</div>
+  <p class="your">你的答案：${a==null?"未作答":"("+L[a]+")"}・正確答案：${q.tag==="送分"?"一律給分":q.a.map(k=>"("+L[k]+")").join(" 或 ")}</p></div>`}
+
+/* 錯題重練：一題一題，選了馬上對答案 */
+let DR=null;
+function drill(list){DR={list,i:0,ok:0};view="drill";drawDrill()}
+function drawDrill(){const m=EX.meta;
+  if(DR.i>=DR.list.length){app.innerHTML=topbar("回成績")+`<header><h1>錯題重練完成</h1></header><div class="card"><div class="big">${DR.ok}/${DR.list.length}</div><p class="sub">這次答對</p><button class="btn" id="again2">再練一次</button></div>`;
+    bindTop(()=>result(RV.res,true));$("again2").onclick=()=>drill(DR.list);return}
+  const q=EX.q[DR.list[DR.i]];
+  app.innerHTML=topbar("回成績")+`<div class="card"><div class="qhead"><span class="qno">第 ${q.n} 題</span><span class="badge">錯題 ${DR.i+1}/${DR.list.length}</span></div>
+  <div class="stem">${stemHTML(q)}</div><div class="opts">${q.o.map((o,k)=>`<button class="opt" data-k="${k}"><i>(${L[k]})</i><div>${parts(o)}</div></button>`).join("")}</div><div id="fb"></div></div>`;
+  bindTop(()=>result(RV.res,true));
+  app.querySelectorAll(".opt").forEach(b=>b.onclick=()=>{const k=+b.dataset.k,ok=q.tag==="送分"||isRight(q,k);if(ok)DR.ok++;
+    app.querySelectorAll(".opt").forEach(x=>{const j=+x.dataset.k;x.disabled=true;if(q.a.includes(j)||q.tag==="送分")x.classList.add("ok");else if(j===k)x.classList.add("no")});
+    $("fb").innerHTML=`<div class="fb ${ok?"ok":"no"}">${ok?"答對了！":"答錯了，正確答案 "+q.a.map(j=>"("+L[j]+")").join(" 或 ")}</div><button class="btn" id="nx">${DR.i+1<DR.list.length?"下一題":"看結果"}</button>`;
+    $("nx").onclick=()=>{DR.i++;drawDrill();scrollTo(0,0)}});scrollTo(0,0)}
+
+/* 深淺色切換(與隨手練共用設定) */
+function themeBtn(){const KEY="aphar_theme",root=document.documentElement,btn=$("theme");if(!btn)return;
+  let t=null;try{const v=localStorage.getItem(KEY);if(v==="dark"||v==="light")t=v}catch(e){}
+  const curT=()=>t||(matchMedia("(prefers-color-scheme: dark)").matches?"dark":"light");
+  const apply=()=>{if(t)root.dataset.theme=t;else delete root.dataset.theme;btn.querySelectorAll("span").forEach(s=>s.classList.toggle("on",s.dataset.m===curT()));btn.setAttribute("aria-checked",curT()==="dark")};
+  apply();btn.onclick=()=>{t=curT()==="dark"?"light":"dark";try{localStorage.setItem(KEY,t)}catch(e){}apply()}}
+
+fetch("data/index.json").then(r=>r.json()).then(x=>{INDEX=x;home()}).catch(()=>{app.innerHTML=`<p class="empty">題庫載入失敗，請重新整理頁面。</p>`});
+</script>
+</body>
+</html>
