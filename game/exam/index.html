@@ -85,7 +85,8 @@ sub,sup{font-size:.72em;line-height:0;white-space:nowrap}
 .opt:disabled{cursor:default}
 .nav{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-top:14px}
 .nav .btn{margin:0}
-.pal{display:grid;grid-template-columns:repeat(8,minmax(0,1fr));gap:6px}
+.pal{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:6px 8px;max-width:360px;margin:0 auto}
+.pal button:nth-child(25n+1):not(:first-child),.pal button:nth-child(25n+2):not(:nth-child(2)),.pal button:nth-child(25n+3):not(:nth-child(3)),.pal button:nth-child(25n+4):not(:nth-child(4)),.pal button:nth-child(25n+5):not(:nth-child(5)){margin-top:8px}
 .pal button{border:1.5px solid var(--line);background:var(--card);border-radius:10px;min-height:40px;font-size:14px;font-weight:700;cursor:pointer;font-variant-numeric:tabular-nums;position:relative;padding:0}
 .pal button.a{background:var(--a);border-color:var(--a);color:light-dark(#fff,#111)}
 .pal button.cur{box-shadow:0 0 0 3px color-mix(in srgb,var(--a) 40%,transparent)}
@@ -94,7 +95,7 @@ sub,sup{font-size:.72em;line-height:0;white-space:nowrap}
 .pal button.no{background:var(--nobg);border-color:var(--no);color:var(--no)}
 .pal button.blank{border-style:dashed;color:var(--soft)}
 .legend{display:flex;flex-wrap:wrap;gap:12px;font-size:13px;color:var(--soft);margin:10px 0 0}
-dialog{border:0;border-radius:20px;padding:18px 16px;background:var(--card);color:var(--ink);width:min(560px,calc(100vw - 24px));box-shadow:0 10px 40px rgba(0,0,0,.3)}
+dialog{border:0;border-radius:20px;padding:18px 16px;max-height:88vh;overflow:auto;background:var(--card);color:var(--ink);width:min(560px,calc(100vw - 24px));box-shadow:0 10px 40px rgba(0,0,0,.3)}
 dialog::backdrop{background:rgba(0,0,0,.4)}
 dialog h2{margin:0 0 10px;font-size:19px}
 /* 成績 */
@@ -112,7 +113,7 @@ dialog h2{margin:0 0 10px;font-size:19px}
 .seg button{border:0;background:transparent;border-radius:8px;min-height:38px;font-size:14px;font-weight:600;cursor:pointer}
 .seg button[aria-pressed=true]{background:var(--card);color:var(--a);box-shadow:0 2px 6px rgba(0,0,0,.12)}
 .empty{text-align:center;color:var(--soft);padding:20px 0}
-@media(max-width:380px){.pal{grid-template-columns:repeat(6,minmax(0,1fr))}.stem{font-size:17px}.opt{font-size:16px}}
+@media(max-width:380px){.stem{font-size:17px}.opt{font-size:16px}}
 </style>
 </head>
 <body>
