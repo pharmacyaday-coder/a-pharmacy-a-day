@@ -238,6 +238,8 @@ function record(r){
 function begin(c){quit();sid=Date.now().toString(36)+Math.random().toString(36).slice(2,6);t0=Date.now();live=true;record({m:"start",c})}
 function quit(){if(live&&queue.length){record({m:"quit",c:chap||"分類點選",at:i+1,of:queue.length,dur:Math.round((Date.now()-t0)/1000)})}live=false}
 addEventListener("pagehide",quit);
+// 打開頁面紀錄：同一台裝置一天只送一次，只送雲端、不存進本機的學習報告
+(()=>{try{const day=new Date().toLocaleDateString("sv");if(REPORT_URL&&ls.get("aphar_open_day","")!==day){ls.set("aphar_open_day",day);const body=JSON.stringify({m:"open",c:"打開頁面",stu:(ls.get("aphar_stu","")||("未命名-"+DEV)),t:new Date().toISOString(),sid:"open-"+DEV});if(!(navigator.sendBeacon&&navigator.sendBeacon(REPORT_URL,body)))fetch(REPORT_URL,{method:"POST",mode:"no-cors",body})}}catch(e){}})();
 // 聲音：背景音樂與答題音效，預設關閉，由學生自己打開
 let AC=null,soundOn=ls.get("aphar_sound",false),bgTimer=null,master=null;
 function ac(){if(!AC){const C=window.AudioContext||window.webkitAudioContext;if(!C)return null;AC=new C();master=AC.createGain();master.gain.value=0.5;master.connect(AC.destination)}if(AC.state==="suspended")AC.resume();return AC}
