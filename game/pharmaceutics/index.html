@@ -178,6 +178,9 @@ h1{color:var(--a)}
 .theme{background:light-dark(color-mix(in srgb,var(--a) 16%,#e9e9ee),color-mix(in srgb,var(--a) 22%,#2c2c2e))}
 .who{justify-content:center;font-size:16px;font-weight:700;color:var(--a)}.who input{max-width:150px;text-align:center;font-weight:600}
 .card:has(.intro){container-type:inline-size}
+.lv{container-type:inline-size}
+.lv1{display:block;white-space:nowrap;letter-spacing:0;font-size:min(17px,calc((100cqw - 2px)/var(--n)))}
+.lv:has(.lv1){padding-left:8px;padding-right:8px}
 .intro{margin:0 0 14px;color:var(--soft);text-align:center;white-space:nowrap;font-size:min(16px,calc(100cqw/22.5))}
 </style>
 
@@ -293,7 +296,9 @@ async function shareCard(unit,ok,total,pts){
   try{if(navigator.canShare&&navigator.canShare({files:[file]})){await navigator.share({files:[file],title:"藥劑隨手練"});return}}catch(e){if(e&&e.name==="AbortError")return}
   const a=document.createElement("a");a.href=URL.createObjectURL(blob);a.download=file.name;document.body.appendChild(a);a.click();a.remove();setTimeout(()=>URL.revokeObjectURL(a.href),4000);
 }
-function lvName(n){return n==="糖漿劑、酏劑、醑劑、酊劑"?`<span class="lv2">糖漿劑·酏劑</span><span class="lv2">醑劑·酊劑</span>`:esc(n.replace(/、/g,"·"))}
+const emLen=t=>[...t].reduce((a,c)=>a+(c==="·"?0.35:/[\u2E80-\u9FFF]/.test(c)?1:0.55),0);
+const LV2={"芳香化濕·祛風濕·消食·瀉下·潤下·活血祛瘀":["芳香化濕·祛風濕·消食","瀉下·潤下·活血祛瘀"]};
+function lvName(n){n=n.replace(/、/g,"·");if(LV2[n])return LV2[n].map(t=>`<span class="lv2">${esc(t)}</span>`).join("");return n.includes("·")?`<span class="lv1" style="--n:${emLen(n).toFixed(2)}">${esc(n)}</span>`:esc(n)}
 function startChap(c){chap=c;queue=shuffle(BANK.filter(q=>q.c===c)).slice(0,ROUND);i=0;res=[];score=0;combo=0;view="quiz";begin(c);show()}
 function show(){
   answered=false;tray(queue.length);const c=$("card");
