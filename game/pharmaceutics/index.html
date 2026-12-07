@@ -244,7 +244,7 @@ addEventListener("pagehide",quit);
 let AC=null,soundOn=ls.get("aphar_sound",false),bgTimer=null,master=null;
 function ac(){if(!AC){const C=window.AudioContext||window.webkitAudioContext;if(!C)return null;AC=new C();master=AC.createGain();master.gain.value=0.5;master.connect(AC.destination)}if(AC.state==="suspended")AC.resume();return AC}
 function tone(f,t,d,v,type){const a=ac();if(!a)return;const o=a.createOscillator(),g=a.createGain();o.type=type||"sine";o.frequency.value=f;g.gain.setValueAtTime(0,t);g.gain.linearRampToValueAtTime(v,t+0.02);g.gain.exponentialRampToValueAtTime(0.0001,t+d);o.connect(g);g.connect(master);o.start(t);o.stop(t+d+0.05)}
-constMEL=[261.63,392.0,523.25,659.26,220.0,329.63,440.0,523.25,174.61,261.63,349.23,440.0,196.0,293.66,392.0,493.88];constBASS=[65.41,55.0,43.65,49.0];
+const MEL=[261.63,392.0,523.25,659.26,220.0,329.63,440.0,523.25,174.61,261.63,349.23,440.0,196.0,293.66,392.0,493.88];const BASS=[65.41,55.0,43.65,49.0];
 function bgStart(){const a=ac();if(!a||bgTimer)return;let step=0;const beat=0.48;
   const tick=()=>{const t=a.currentTime+0.05;for(let k=0;k<4;k++){const n=step+k;tone(MEL[n%MEL.length],t+k*beat,beat*0.9,0.04,"sine");if(n%4===0)tone(BASS[(n/4|0)%BASS.length],t+k*beat,beat*3.6,0.03,"sine")}step+=4};
   tick();bgTimer=setInterval(tick,beat*4*1000)}
