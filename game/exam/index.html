@@ -149,11 +149,11 @@ function bindTop(fn){const b=$("back");if(b)b.onclick=fn;themeBtn()}
 /* 首頁：選考卷 */
 function home(){stop();setP(null);view="home";
   const cnt=p=>INDEX.filter(m=>m.paper==p).length;
-  app.innerHTML=topbar()+`<header><p class="eyebrow">A'phar 練功房</p><h1>歷屆實戰</h1><p class="lead">整份歷屆考卷限時作答，完全比照國考</p>
+  app.innerHTML=topbar("學習站")+`<header><p class="eyebrow">A'phar 練功房</p><h1>歷屆實戰</h1><p class="lead">整份歷屆考卷限時作答，完全比照國考</p>
   <label class="who" for="stu">我是 <input id="stu" placeholder="你的名字" maxlength="20"> 藥師</label></header>
   <div class="list">${[1,2,3].map(p=>{const n=cnt(p);return `<button class="pick p${p}" data-p="${p}" ${n?"":"disabled"}><b>${PAPERS[p].name}</b><span>${PAPERS[p].sub}</span><span>${n?`共 ${n} 份考卷・每份80題`:"考卷準備中"}</span></button>`}).join("")}</div>
   <p class="note">題目與答案依考選部公布之試題及更正答案。</p>`;
-  bindTop();$("stu").value=ls.get("aphar_stu","");$("stu").onchange=()=>ls.set("aphar_stu",$("stu").value.trim());
+  bindTop(()=>{location.href="../home/"});$("stu").value=ls.get("aphar_stu","");$("stu").onchange=()=>ls.set("aphar_stu",$("stu").value.trim());
   app.querySelectorAll(".pick[data-p]").forEach(b=>b.onclick=()=>years(+b.dataset.p));scrollTo(0,0)}
 
 /* 選年份 */

@@ -161,7 +161,7 @@ h1{font-size:34px;font-weight:800;letter-spacing:-.01em;margin:4px 0 14px}
 .end .big{color:var(--a)}
 .fb .thanks{color:var(--soft);font-weight:600}
 .wrap{position:relative}
-.topbar{display:flex;justify-content:flex-end;margin:-4px 0 6px}
+.topbar{display:flex;justify-content:space-between;align-items:center;margin:-4px 0 6px}.nw{white-space:nowrap}.homeback{color:var(--a);font-weight:700;font-size:16px;text-decoration:none;padding:6px 0;min-height:44px;display:inline-flex;align-items:center}
 .theme{display:flex;align-items:center;gap:2px;padding:3px;border:0;border-radius:999px;background:light-dark(#e3e3e8,#2c2c2e);cursor:pointer;font:inherit}
 .theme span{display:flex;align-items:center;gap:4px;font-size:13px;font-weight:600;padding:5px 11px;border-radius:999px;color:var(--soft);white-space:nowrap}
 .theme span.on{background:light-dark(#fff,#f2f2f7);color:#1c1c1e;box-shadow:0 1px 4px rgba(0,0,0,.18)}
@@ -195,7 +195,7 @@ h1{color:var(--a)}
 </style>
 
 <div class="wrap">
-  <div class="topbar"><button class="theme" id="theme" type="button" role="switch" aria-label="深色模式"><span data-m="light">☀ 淺色</span><span data-m="dark">☾ 深色</span></button></div>
+  <div class="topbar"><a class="homeback" href="../home/">‹ 學習站</a><button class="theme" id="theme" type="button" role="switch" aria-label="深色模式"><span data-m="light">☀ 淺色</span><span data-m="dark">☾ 深色</span></button></div>
   <header>
     <h1 id="ttl"><span class="cv">A'phar</span><span class="ia">練功房</span></h1>
     <div class="subj" id="subj" role="tablist" aria-label="選擇科目"></div>
@@ -327,7 +327,7 @@ async function shareCard(unit,ok,total,pts){
 }
 const emLen=t=>[...t].reduce((a,c)=>a+(c==="·"?0.35:/[\u2E80-\u9FFF]/.test(c)?1:0.55),0);
 const LV2={"芳香化濕·祛風濕·消食·瀉下·潤下·活血祛瘀":["芳香化濕·祛風濕·消食","瀉下·潤下·活血祛瘀"],"多劑量給藥·積蓄比·波動率·平均血中濃度":["多劑量給藥·積蓄比","波動率·平均血中濃度"]};
-function lvName(n){n=n.replace(/、/g,"·");if(LV2[n])return LV2[n].map(t=>`<span class="lv2">${esc(t)}</span>`).join("");return n.includes("·")?`<span class="lv1" style="--n:${emLen(n).toFixed(2)}">${esc(n)}</span>`:esc(n)}
+function lvName(n){n=n.replace(/、/g,"·");if(LV2[n])return LV2[n].map(t=>`<span class="lv2">${esc(t)}</span>`).join("");return n.includes("·")?`<span class="lv1" style="--n:${emLen(n).toFixed(2)}">${esc(n)}</span>`:esc(n).replace(/\(([A-Za-z0-9 .\-]{1,14})\)/g,'<span class="nw">($1)</span>')}
 function startChap(c){chap=c;queue=shuffle(BANK.filter(q=>q.c===c)).slice(0,ROUND);i=0;res=[];picks=[];notes=[];score=0;combo=0;view="quiz";begin(c);show()}
 // 公式指數上標：Cp=80e-2.5t → e 的右上角顯示 -2.5t
 const fx=t=>esc(t).replace(/([0-9A-Z=(\s＋+－\-·×])e([-−－](?:\d+(?:\.\d+)?)?\s?[a-zA-Z]{1,2}(?:\d)?)/g,"$1e<sup>$2</sup>");
