@@ -11,27 +11,18 @@ main{max-width:460px;margin:0 auto;padding:calc(28px + env(safe-area-inset-top,0
 h1{margin:8px 0 24px;text-align:center;font-family:"KleeT",sans-serif;font-size:40px;font-weight:600;color:var(--a);letter-spacing:.02em}h1 .en{font-family:"KleeT",sans-serif;font-weight:600;font-size:40px}
 .sub{text-align:center;color:var(--ink);font-size:20px;font-weight:600;letter-spacing:.04em;margin:6px 0 22px}
 nav{display:grid;gap:12px}
-.stats{display:grid;grid-template-columns:1fr 1fr;gap:12px;margin:0 0 14px}
-.stat{background:var(--card);border:1px solid var(--line);border-radius:18px;padding:12px 14px;text-align:center;box-shadow:0 1px 2px light-dark(rgba(0,0,0,.04),rgba(0,0,0,.4))}
-.stat span{display:block;font-size:13px;color:var(--soft)}
-.stat b{display:block;font-size:30px;line-height:1.15;margin:2px 0 0;color:var(--a);font-variant-numeric:tabular-nums}
-.stat b small{font-size:14px;margin-left:2px;color:var(--soft);font-weight:600}
-.stat .ex{display:grid;gap:4px;margin-top:6px}
-.stat .ex p{margin:0;display:flex;align-items:baseline;justify-content:space-between;gap:6px;font-size:13px;color:var(--soft)}
-.stat .ex p b{display:inline;font-size:22px;margin:0}
-.stat .ex p b small{font-size:12px}
-.stat em{display:block;font-style:normal;font-size:12px;color:var(--soft);margin-top:2px}
+.info{display:flex;flex-wrap:wrap;justify-content:center;margin:-10px 0 18px;font-size:13px;color:var(--soft);font-variant-numeric:tabular-nums}
+.info span{white-space:nowrap}
+.info span+span::before{content:"・"}
+.info b{color:var(--a);font-weight:700}
 nav a{display:flex;align-items:center;gap:14px;padding:16px 18px;background:var(--card);border:1px solid var(--line);border-radius:18px;color:inherit;text-decoration:none;box-shadow:0 1px 2px light-dark(rgba(0,0,0,.04),rgba(0,0,0,.4));transition:transform .12s}
 nav a:active{transform:scale(.98)}
 nav a .ic{flex:none;width:44px;height:44px;border-radius:12px;display:grid;place-items:center;background:var(--c);color:#fff}
 nav a .ic.logo,nav a .ic.img{background:none;overflow:hidden}nav a .ic.logo{border-radius:50%}nav a .ic.logo img,nav a .ic.img img{width:44px;height:44px;display:block}nav a .ic.d{background:linear-gradient(180deg,light-dark(#fbe9dc,#3a2c24),light-dark(#e4eef6,#22303b));border:1px solid var(--line)}nav a .ic.d svg{width:32px;height:32px;--s:light-dark(#3a2f2a,#f3ece6);--f1:light-dark(#fff,#2b2420);--f2:var(--c2)}nav a .ic svg{width:24px;height:24px}
 nav a b{display:block;font-size:17px}nav a small{display:block;color:var(--soft);font-size:13px;margin-top:2px}
 nav a .go{margin-left:auto;color:var(--soft);font-size:20px}
-/* 底色：同一個品牌膚色系，從上到下由深到淺；LINE 維持綠色當例外 */
-nav a[data-t=orange]{background:light-dark(#f5d6be,#3d2c21);border-color:light-dark(#e9bf9f,#56402f)}
-nav a[data-t=blue]{background:light-dark(#f8e1cf,#35271e);border-color:light-dark(#edcbb1,#4c392b)}
-nav a[data-t=sky]{background:light-dark(#fbebdf,#2e231b);border-color:light-dark(#f0d7c4,#433327)}
-nav a[data-t=skin]{background:light-dark(#fef6f0,#271e18);border-color:light-dark(#f2e1d4,#3b2e25)}
+/* 底色統一：四格都用同一個品牌膚色；LINE 維持綠色當例外 */
+nav a[data-t]{background:light-dark(#fbe9dc,#30241c);border-color:light-dark(#efd3bf,#47362a)}
 nav a[data-t] .pg .bar{background:light-dark(rgba(255,255,255,.7),rgba(255,255,255,.12))}
 nav a#line{background:light-dark(#e9f8ee,#14281c);border-color:light-dark(#b9e8c9,#24533a)}
 nav a#line small{color:light-dark(#3f7a55,#8fd3a8)}
@@ -47,10 +38,7 @@ footer .share{justify-self:end}
 .share-tip{font-size:12px;color:var(--soft);justify-self:start}
 </style></head><body><main>
 <h1><span class="en">A'phar</span> 學習站</h1>
-<div class="stats" aria-live="polite">
-<div class="stat exam" id="stExam" hidden><span>國考倒數(推估)</span><div class="ex" id="stExamL"></div><em>以考期首日推估，以考選部公告為準</em></div>
-<div class="stat" id="stDays"><span>連續學習天數</span><b id="stDaysN">0<small>天</small></b><em id="stDaysD"></em></div>
-</div>
+<p class="info" id="info" aria-live="polite"></p>
 <nav>
 <a href="../practice/" style="--c2:#ffb27a" data-t="orange"><span class="ic d"><svg viewBox="0 0 48 48" width="32" height="32"><g fill="none" stroke="var(--s)" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"><path d="M14 7h20v11a10 10 0 0 1-20 0z" fill="var(--f2)"/><path d="M14 11H8a6 6 0 0 0 6 8M34 11h6a6 6 0 0 1-6 8M24 28v7M16 42h16M18 42l2-7h8l2 7" fill="none"/><path d="M24 12l1.5 3 3.3.5-2.4 2.3.6 3.3-3-1.6-3 1.6.6-3.3-2.4-2.3 3.3-.5z" fill="var(--f1)" stroke-width="2"/></g></svg></span><span class="tx"><b>練功房</b><small>五科題庫隨手練</small><span class="pg" id="pgPractice" hidden></span></span><span class="go">›</span></a>
 <a id="past" href="../exam/" style="--c2:#5aa3d6" data-t="blue"><span class="ic d"><svg viewBox="0 0 48 48" width="32" height="32"><g fill="none" stroke="var(--s)" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"><path d="M11 6h18l8 8v26a3 3 0 0 1-3 3H11a3 3 0 0 1-3-3V9a3 3 0 0 1 3-3z" fill="var(--f1)"/><path d="M29 6v8h8"/><path d="M14 20l3 3 5-6M26 21h6M14 31l3 3 5-6M26 32h5"/></g><circle cx="37" cy="37" r="8" fill="var(--f2)" stroke="var(--s)" stroke-width="3"/><path d="M37 33v4l2.5 2" fill="none" stroke="var(--s)" stroke-width="2.5" stroke-linecap="round"/></svg></span><span><b>歷屆試題</b><small>整份考卷限時作答</small></span><span class="go">›</span></a>
@@ -68,31 +56,24 @@ document.getElementById("share").onclick=async()=>{
   try{await navigator.clipboard.writeText(text+" "+url);tip.textContent="已複製連結"}catch(e){tip.textContent=url}
   setTimeout(()=>tip.textContent="",3000);
 };
-// 國考倒數：考選部公告的考試日期(新的一次公告後加進來)；過了最後一次就只顯示連續學習天數
+// 上方一行小字：國考倒數(以考期首日推估，所以寫「約」)＋連續學習天數
 (function(){
-  // 同時顯示接下來兩次(1月、7月)，考完的那次自動消失
+  const parts=[];
+  // 國考：考選部公告的考期首日，新的一次公告後加進來；考完的那次自動消失
   const EXAMS=[["116-1","2027-01-16"],["116-2","2027-07-24"]];
   const today=new Date();today.setHours(0,0,0,0);
-  const next=EXAMS.map(([n,d])=>[n,new Date(d+"T00:00:00")]).filter(([,d])=>d>=today).slice(0,2);
-  const box=document.getElementById("stExam");
-  if(!next.length){document.querySelector(".stats").style.gridTemplateColumns="1fr";return}
-  document.getElementById("stExamL").innerHTML=next.map(([n,d])=>{const days=Math.round((d-today)/864e5);
-    return `<p><span>${n} 約${d.getMonth()+1}/${d.getDate()}</span><b>${days===0?"今天":`${days}<small>天</small>`}</b></p>`}).join("");
-  box.hidden=false;
-})();
-// 連續學習天數：有作答的日子(接藥小遊戲、練功房、歷屆試題都算)，今天還沒練不會斷，昨天沒練就歸零
-(function(){
+  EXAMS.map(([n,d])=>[n,new Date(d+"T00:00:00")]).filter(([,d])=>d>=today).slice(0,2).forEach(([n,d],i)=>{
+    const days=Math.round((d-today)/864e5);parts.push(`${i?"":"距"}${n}約<b>${days}</b>天`)});
+  // 連續學習天數：有作答的日子(接藥小遊戲、練功房、歷屆試題都算)；今天還沒練不會斷，昨天沒練就歸零
   const key=d=>d.getFullYear()+"-"+String(d.getMonth()+1).padStart(2,"0")+"-"+String(d.getDate()).padStart(2,"0");
   const set=new Set();
   try{(JSON.parse(localStorage.getItem("aphar_days")||"[]")||[]).forEach(k=>set.add(k))}catch(e){}
-  // 補上這個功能上線前的作答紀錄
   try{for(let i=0;i<localStorage.length;i++){const k=localStorage.key(i);if(k!=="drugCatchLog"&&!/^aphar_.*log$/.test(k))continue;
     const a=JSON.parse(localStorage.getItem(k)||"[]");if(Array.isArray(a))a.forEach(r=>{if(r&&r.t&&(r.m==="quiz"||r.m==="sort"))set.add(key(new Date(r.t)))})}}catch(e){}
-  const d=new Date();d.setHours(0,0,0,0);
-  const todayDone=set.has(key(d));if(!todayDone)d.setDate(d.getDate()-1);
+  const d=new Date();d.setHours(0,0,0,0);if(!set.has(key(d)))d.setDate(d.getDate()-1);
   let n=0;while(set.has(key(d))){n++;d.setDate(d.getDate()-1)}
-  document.getElementById("stDaysN").innerHTML=`${n}<small>天</small>`;
-  document.getElementById("stDaysD").textContent=todayDone?"今天已練習 ✓":n?"今天練一題就能延續":"今天練一題開始累積";
+  parts.push(`已連續學習<b>${n}</b>天`);
+  document.getElementById("info").innerHTML=parts.map(x=>`<span>${x}</span>`).join("");
 })();
 // 進度條：讀這支手機裡的作答紀錄(和練功房、接藥小遊戲同一個網站，所以讀得到)
 (function(){
