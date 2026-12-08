@@ -236,7 +236,12 @@ function record(r){
   LOG.push(r);if(LOG.length>5000)LOG=LOG.slice(-5000);ls.set("aphar_log",LOG);
   if(REPORT_URL){const body=JSON.stringify(r);try{if(!(navigator.sendBeacon&&navigator.sendBeacon(REPORT_URL,body)))fetch(REPORT_URL,{method:"POST",mode:"no-cors",body})}catch(e){}}
 }
-function begin(c){quit();sid=Date.now().toString(36)+Math.random().toString(36).slice(2,6);t0=Date.now();live=true;record({m:"start",c})}
+function begin(c){quit();navEnter();sid=Date.now().toString(36)+Math.random().toString(36).slice(2,6);t0=Date.now();live=true;record({m:"start",c})}
+// NAVPUSH：進入作答時多一筆瀏覽紀錄，按手機返回鍵回到單元列表而不是離開頁面
+let navPushed=false,navSkip=false;
+function navEnter(){if(!navPushed){try{history.pushState({aq:1},"");navPushed=true}catch(e){}}}
+function navLeave(){if(navPushed){navPushed=false;navSkip=true;try{history.back()}catch(e){navSkip=false}}}
+addEventListener("popstate",()=>{if(navSkip){navSkip=false;return}if(!navPushed)return;navPushed=false;if(view==="quiz"||view==="sort"){if(chap===RV)wrongPage();else levels()}});
 function quit(){if(live&&queue.length){record({m:"quit",c:chap||"分類點選",at:i+1,of:queue.length,dur:Math.round((Date.now()-t0)/1000)})}live=false}
 addEventListener("pagehide",quit);
 // 打開頁面紀錄：同一台裝置一天只送一次，只送雲端、不存進本機的學習報告
@@ -268,7 +273,7 @@ function tray(n){
 }
 function stat(ch){const L=LOG.filter(r=>r.m==="quiz"&&r.c===ch);const ok=L.filter(r=>r.ok).length;return{n:L.length,p:L.length?Math.round(ok/L.length*100):0}}
 function levels(){
-  quit();view="levels";tabs("quiz");tray(0);
+  navLeave();quit();view="levels";tabs("quiz");tray(0);
   $("card").innerHTML=`<p class="pre intro">每關隨機歷屆試題，錯題自動存進「錯題複習」</p><div class="levels">${CH.map(c=>{const s=stat(c.name);return`<button class="lv" data-c="${esc(c.name)}"><b>${lvName(c.name)}</b><small>${c.n}題${s.n?`，正確率${s.p}%`:""}</small>${meLine(c.name)}<div class="bar"><i style="width:${s.p}%"></i></div></button>`}).join("")}</div>`;
   $("card").querySelectorAll(".lv").forEach(b=>b.onclick=()=>startChap(b.dataset.c));
 }
@@ -375,7 +380,7 @@ function markWrong(id,good){
   ls.set("aphar_wrong",WRONG);return t;
 }
 function wrongPage(){
-  quit();view="wrong";tabs("wrong");tray(0);
+  navLeave();quit();view="wrong";tabs("wrong");tray(0);
   const ids=WRONG_IDS();
   const rows=ids.map(id=>{const q=BANK.find(b=>b.id===id);return`<li>${esc(q.q)} <span style="color:var(--soft)">(${esc(q.c)}，已連續答對${WRONG[id]}/${NEED}次)</span></li>`}).join("");
   $("card").innerHTML=`<h2>錯題複習</h2><p class="pre" style="margin:0 0 12px;color:var(--soft)">闖關答錯的題目會存在這裡。連續答對幾次後，就會從錯題複習移除；中間又答錯，次數重新計算。</p>
@@ -388,7 +393,7 @@ function wrongPage(){
 function startReview(){const ids=WRONG_IDS();if(!ids.length){wrongPage();return}chap=RV;queue=shuffle(BANK.filter(q=>ids.includes(q.id))).slice(0,ROUND);i=0;res=[];picks=[];notes=[];score=0;combo=0;view="quiz";tabs("wrong");begin(RV);show()}
 function startSort(){view="sort";tabs("sort");chap=null;queue=shuffle(SORT);i=0;res=[];picks=[];notes=[];score=0;combo=0;begin("分類點選");show()}
 function report(){
-  quit();view="rep";tabs("rep");tray(0);
+  navLeave();quit();view="rep";tabs("rep");tray(0);
   const Q=LOG.filter(r=>r.m==="quiz"),ok=Q.filter(r=>r.ok).length,stus=new Set(LOG.map(r=>r.stu));
   const by={};Q.forEach(r=>{(by[r.c]=by[r.c]||{n:0,ok:0});by[r.c].n++;if(r.ok)by[r.c].ok++});
   const miss={};Q.forEach(r=>{if(!r.ok)miss[r.id]=(miss[r.id]||0)+1});
