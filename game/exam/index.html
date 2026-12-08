@@ -105,7 +105,7 @@ dialog h2{margin:0 0 10px;font-size:19px}
 .kpi{background:var(--fill);border-radius:14px;padding:8px 4px;text-align:center}
 .kpi b{display:block;font-size:20px;font-variant-numeric:tabular-nums}
 .kpi span{font-size:12px;color:var(--soft)}
-.rv{border-top:1px solid var(--line);padding-top:14px;margin-top:14px}
+.rv{border-top:1px solid var(--line);padding-top:14px;margin-top:14px}.rvd{padding:12px 14px}.rvd summary{display:flex;flex-wrap:wrap;align-items:baseline;gap:6px 10px;cursor:pointer;list-style:none}.rvd summary::-webkit-details-marker{display:none}.rvd summary b{color:var(--a)}.rvd .rvs{flex:1 1 60%;color:var(--soft);font-size:14px;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}.rvd .rva{font-weight:700;font-size:14px;white-space:nowrap}.rvd[open] summary{margin-bottom:10px}.rvd[open] .rvs{display:none}
 .your{font-size:14px;margin:8px 0 0;color:var(--soft)}
 .fb{margin-top:12px;border-radius:14px;padding:12px 14px;font-weight:700}
 .fb.ok{background:var(--okbg);color:var(--ok)}.fb.no{background:var(--nobg);color:var(--no)}
@@ -226,6 +226,7 @@ function submit(timeup){stop();const m=EX.meta,right=scoreOf(ST.ans);const score
   ls.set("aphar_exam_last_"+ST.id,res);ls.del("aphar_exam_prog_"+ST.id);
   const b=BEST();const o=b[ST.id]||{best:0,n:0};o.best=Math.max(o.best,score);o.n++;o.last=score;b[ST.id]=o;ls.set("aphar_exam_best",b);
   record({m:"exam",c:examName(m),right,score,blank:ST.ans.filter(x=>x==null).length,dur:res.used,timeup:!!timeup,sid:ST.sid});
+  try{const sid=ST.sid,nm="歷屆實戰｜"+examName(m);EX.q.forEach((q,i)=>{const a=ST.ans[i];record({m:"quiz",c:nm,id:m.id+"#"+q.n,x:m.year,ok:q.tag==="送分"||isRight(q,a),pick:a==null?"未答":L[a],n:q.n,sid})})}catch(e){}
   ST=null;result(res,false,timeup)}
 
 /* 成績與檢討 */
@@ -239,7 +240,7 @@ function result(res,old,timeup){setP(EX.meta.paper);view="result";RV.res=res;con
   <p class="sub">作答時間 ${fmt(res.used)}</p>
   <button class="btn" id="redo" ${wrong?"":"disabled"}>錯題重練(${wrong}題)</button><button class="btn ghost" id="again">整份重新作答</button></div>
   <div class="seg" role="group" aria-label="檢討"><button data-v="wrong">錯題</button><button data-v="flag">未答</button><button data-v="all">全部題目</button></div>
-  <div id="rvlist"></div><p class="note">答案依考選部${esc(m.src)}。</p>`;
+  <p class="sub" style="margin:10px 2px 0">點題目可展開看完整題目和選項</p><div id="rvlist"></div><p class="note">答案依考選部${esc(m.src)}。</p>`;
   bindTop(()=>years(m.paper));
   $("redo").onclick=()=>drill(EX.q.map((q,i)=>i).filter(i=>!(EX.q[i].tag==="送分"||isRight(EX.q[i],res.ans[i]))));
   $("again").onclick=()=>open(m.id);
@@ -248,9 +249,10 @@ function rvlist(){const res=RV.res;app.querySelectorAll(".seg button").forEach(b
   const idx=EX.q.map((q,i)=>i).filter(i=>{const q=EX.q[i],ok=q.tag==="送分"||isRight(q,res.ans[i]);return RV.mode==="all"||(RV.mode==="wrong"&&!ok)||(RV.mode==="flag"&&res.ans[i]==null)});
   $("rvlist").innerHTML=idx.length?idx.map(i=>reviewCard(i,res.ans[i])).join(""):`<p class="empty">${RV.mode==="wrong"?"沒有錯題，太厲害了！":"沒有這類題目"}</p>`}
 function reviewCard(i,a){const q=EX.q[i];
-  return `<div class="card rv" style="margin-top:12px"><div class="qhead"><span class="qno">第 ${q.n} 題</span></div><div class="stem">${stemHTML(q)}</div>
+  const brief=(q.s||[]).map(p=>p.t||"").join("").replace(/<[^>]+>/g,"").slice(0,28);
+  return `<details class="card rvd" style="margin-top:10px"><summary><b>第 ${q.n} 題</b><span class="rvs">${esc(brief)}…</span><span class="rva">${a==null?"未答":"("+L[a]+")"} → ${q.tag==="送分"?"送分":q.a.map(k=>"("+L[k]+")").join("/")}</span></summary><div class="stem">${stemHTML(q)}</div>
   <div class="opts">${q.o.map((o,k)=>{const c=q.a.includes(k)||q.tag==="送分"?" ok":(a===k?" no":"");return `<div class="opt${c}"><i>(${L[k]})</i><div>${parts(o)}</div></div>`}).join("")}</div>
-  <p class="your">你的答案：${a==null?"未作答":"("+L[a]+")"}・正確答案：${q.tag==="送分"?"一律給分":q.a.map(k=>"("+L[k]+")").join(" 或 ")}</p></div>`}
+  <p class="your">你的答案：${a==null?"未作答":"("+L[a]+")"}・正確答案：${q.tag==="送分"?"一律給分":q.a.map(k=>"("+L[k]+")").join(" 或 ")}</p></details>`}
 
 /* 錯題重練：一題一題，選了馬上對答案 */
 let DR=null;
