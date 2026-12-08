@@ -40,7 +40,8 @@ h2{font-size:20px;margin:0 0 10px}
 .who{display:flex;gap:8px;align-items:center;margin-top:12px;font-size:14px;color:var(--soft)}
 .who input{font:inherit;font-size:16px;flex:1;max-width:220px;padding:6px 10px;border-radius:10px;border:1px solid var(--line);background:var(--card);color:var(--ink)}
 .tray{display:flex;gap:6px;margin:16px 0 14px;padding:10px;background:light-dark(#c9ece0,#123430);border-radius:18px}
-.cap{flex:1;height:22px;border-radius:999px;background:var(--card);border:2px solid var(--line);position:relative;overflow:hidden}
+sup{font-size:.72em;line-height:0;vertical-align:.55em}
+.cap{flex:1;height:22px;padding:0;font:inherit;color:inherit;cursor:pointer;border-radius:999px;background:var(--card);border:2px solid var(--line);position:relative;overflow:hidden}
 .cap::after{content:"";position:absolute;inset:0 50% 0 0;background:color-mix(in srgb,var(--line) 60%,transparent)}
 .cap.ok{background:var(--ok);border-color:var(--ok)}.cap.ok::after{background:var(--b)}
 .cap.no{background:var(--no);border-color:var(--no)}.cap.no::after{background:color-mix(in srgb,var(--no) 55%,#fff)}
@@ -256,12 +257,13 @@ $("snd").setAttribute("aria-pressed",soundOn);$("sndt").textContent=soundOn?"音
 addEventListener("pointerdown",()=>{if(soundOn&&!bgTimer)bgStart()},{once:true});
 document.addEventListener("visibilitychange",()=>{if(document.hidden)bgStop();else if(soundOn)bgStart()});
 let BANK=[],CH=[];
-let view="levels",chap=null,queue=[],i=0,res=[],score=0,combo=0,answered=false,sortQ=[];
+let view="levels",chap=null,queue=[],i=0,res=[],picks=[],notes=[],score=0,combo=0,answered=false,sortQ=[];
 const shuffle=a=>{a=a.slice();for(let k=a.length-1;k>0;k--){const j=Math.random()*(k+1)|0;[a[k],a[j]]=[a[j],a[k]]}return a};
 function tabs(t){["quiz","wrong","rep"].forEach(k=>$("t-"+k).setAttribute("aria-pressed",k===t))}
 function tray(n){
   $("tray").hidden=!n;
-  $("tray").innerHTML=Array.from({length:n||0},(_,k)=>`<div class="cap ${res[k]===true?"ok":res[k]===false?"no":""} ${k===i?"now":""}"><b>${k+1}</b></div>`).join("");
+  $("tray").innerHTML=Array.from({length:n||0},(_,k)=>`<button type="button" class="cap ${res[k]===true?"ok":res[k]===false?"no":""} ${k===i?"now":""}" data-k="${k}" aria-label="第${k+1}題${res[k]===true?"，答對":res[k]===false?"，答錯":"，未作答"}"${k===i?' aria-current="true"':""}><b>${k+1}</b></button>`).join("");
+  $("tray").querySelectorAll(".cap").forEach(b=>b.onclick=()=>{const k=+b.dataset.k;if(k===i)return;i=k;show()});
   $("score").textContent=score;$("combo").textContent=combo;
 }
 function stat(ch){const L=LOG.filter(r=>r.m==="quiz"&&r.c===ch);const ok=L.filter(r=>r.ok).length;return{n:L.length,p:L.length?Math.round(ok/L.length*100):0}}
@@ -301,7 +303,8 @@ async function shareCard(unit,ok,total,pts){
 const emLen=t=>[...t].reduce((a,c)=>a+(c==="·"?0.35:/[\u2E80-\u9FFF]/.test(c)?1:0.55),0);
 const LV2={"芳香化濕·祛風濕·消食·瀉下·潤下·活血祛瘀":["芳香化濕·祛風濕·消食","瀉下·潤下·活血祛瘀"]};
 function lvName(n){n=n.replace(/、/g,"·");if(LV2[n])return LV2[n].map(t=>`<span class="lv2">${esc(t)}</span>`).join("");return n.includes("·")?`<span class="lv1" style="--n:${emLen(n).toFixed(2)}">${esc(n)}</span>`:esc(n)}
-function startChap(c){chap=c;queue=shuffle(BANK.filter(q=>q.c===c)).slice(0,ROUND);i=0;res=[];score=0;combo=0;view="quiz";begin(c);show()}
+function startChap(c){chap=c;queue=shuffle(BANK.filter(q=>q.c===c)).slice(0,ROUND);i=0;res=[];picks=[];notes=[];score=0;combo=0;view="quiz";begin(c);show()}
+const fx=t=>esc(t).replace(/([0-9A-Z=(\s＋+－\-·×])e([-−－](?:\d+(?:\.\d+)?)?\s?[a-zA-Z]{1,2}(?:\d)?)/g,"$1e<sup>$2</sup>");
 function show(){
   answered=false;tray(queue.length);const c=$("card");
   if(i>=queue.length){
@@ -317,13 +320,14 @@ function show(){
   }
   const q=queue[i];
   if(view==="quiz"){
-    c.innerHTML=`<div class="qn"><span>${esc(chap)}，第${i+1}題，共${queue.length}題</span><span class="tag">${esc(yearLabel(q.x))}</span></div><p class="q">${esc(q.q)}</p>${q.p.map(t=>`<p class="pre">${esc(t)}</p>`).join("")}${q.img&&q.img.length?`<div class="qimgs">${q.img.map(u=>`<img src="${esc(u)}" alt="題目附圖">`).join("")}</div>`:""}<div class="opts">${q.o.map((t,k)=>`<button class="opt" data-k="${k}"><i>(${"ABCD"[k]})</i><span>${esc(t)}</span></button>`).join("")}</div><button class="flag" id="flag">這題怪怪的？我要回報</button><div id="flagbox"></div><div id="fbx"></div>`;
+    c.innerHTML=`<div class="qn"><span>${esc(chap)}，第${i+1}題，共${queue.length}題</span><span class="tag">${esc(yearLabel(q.x))}</span></div><p class="q">${fx(q.q)}</p>${q.p.map(t=>`<p class="pre">${fx(t)}</p>`).join("")}${q.img&&q.img.length?`<div class="qimgs">${q.img.map(u=>`<img src="${esc(u)}" alt="題目附圖">`).join("")}</div>`:""}<div class="opts">${q.o.map((t,k)=>`<button class="opt" data-k="${k}"><i>(${"ABCD"[k]})</i><span>${fx(t)}</span></button>`).join("")}</div><button class="flag" id="flag">這題怪怪的？我要回報</button><div id="flagbox"></div><div id="fbx"></div>`;
     $("flag").onclick=()=>flagQ(q);
   }else{
     c.innerHTML=`<div class="qn"><span>第${i+1}個，共${queue.length}個，它屬於哪一類？</span></div><p class="item">${esc(q.n)}</p><p class="sub">${esc(q.s)}</p><div class="opts three">${CATS.map((t,k)=>`<button class="opt" data-k="${k}">${t}</button>`).join("")}</div><div id="fbx"></div>`;
   }
   c.querySelectorAll(".opt").forEach(b=>b.onclick=()=>pick(+b.dataset.k));
   qT=Date.now();
+  if(picks[i]!==undefined)showAnswer(picks[i],notes[i]||"",true);
 }
 const WHY=["答案好像有錯","題目看不懂","選項有問題","解析不清楚","其他"];
 function flagQ(q){
@@ -343,11 +347,20 @@ function pick(k){
   if(good){combo++;const g=10+(combo-1)*5;score+=g;const p=document.createElement("div");p.className="pop";p.textContent="+"+g;$("card").appendChild(p)}
   else{combo=0}
   let wnote="";if(view==="quiz")wnote=markWrong(q.id,good);
+  picks[i]=k;notes[i]=wnote;showAnswer(k,wnote,false);
+}
+function showAnswer(k,wnote,again){
+  answered=true;
+  const q=queue[i],right=view==="quiz"?q.a:q.c,good=k===right;
+  if(again)$("card").querySelectorAll(".opt").forEach((b,j)=>{b.disabled=true;if(j===right)b.classList.add("ok");else if(j===k)b.classList.add("no")});
+  const left=Array.from({length:queue.length},(_,j)=>j).filter(j=>res[j]===undefined&&j!==i);
+  const nextTo=i+1<queue.length?i+1:(left.length?left[0]:queue.length);
+  const nxt=i+1<queue.length?"下一題":(left.length?`還有${left.length}題沒寫，前往第${left[0]+1}題`:"看結果");
   const ans=view==="quiz"?`正確答案(${"ABCD"[right]})`:`正確答案：${CATS[right]}`;
-  const exp=view==="quiz"?(q.e.length?q.e.map(t=>`<p>${esc(t)}</p>`).join(""):""):`<p>${esc(q.e)}</p>`;
-  $("fbx").innerHTML=`<div class="fb ${good?"ok":"no"}"><strong>${good?(combo>1?`答對了！${combo}連擊`:"答對了！"):"答錯了"}</strong>${ans}。${exp}${wnote?`<p class="thanks" style="margin-top:6px">${wnote}</p>`:""}</div><button class="next" id="nx">${i+1<queue.length?"下一題":"看結果"}</button>`;
+  const exp=view==="quiz"?(q.e.length?q.e.map(t=>`<p>${fx(t)}</p>`).join(""):""):`<p>${esc(q.e)}</p>`;
+  $("fbx").innerHTML=`<div class="fb ${good?"ok":"no"}"><strong>${good?(!again&&combo>1?`答對了！${combo}連擊`:"答對了！"):"答錯了"}</strong>${ans}。${exp}${wnote?`<p class="thanks" style="margin-top:6px">${wnote}</p>`:""}</div><button class="next" id="nx">${nxt}</button>`;
   tray(queue.length);
-  $("nx").onclick=()=>{i++;show()};$("nx").focus();
+  $("nx").onclick=()=>{i=nextTo;show()};if(!again)$("nx").focus();
 }
 // ---------- 錯題複習：答錯的題目存在這台裝置，連續答對 NEED 次才移除 ----------
 const RV="錯題複習";
@@ -372,8 +385,8 @@ function wrongPage(){
   $("need").querySelectorAll(".chip").forEach(b=>b.onclick=()=>{NEED=+b.dataset.k;ls.set("aphar_wrong_need",NEED);for(const id in WRONG)if(WRONG[id]>=NEED)delete WRONG[id];ls.set("aphar_wrong",WRONG);wrongPage()});
   if(ids.length)$("rvgo").onclick=startReview;
 }
-function startReview(){const ids=WRONG_IDS();if(!ids.length){wrongPage();return}chap=RV;queue=shuffle(BANK.filter(q=>ids.includes(q.id))).slice(0,ROUND);i=0;res=[];score=0;combo=0;view="quiz";tabs("wrong");begin(RV);show()}
-function startSort(){view="sort";tabs("sort");chap=null;queue=shuffle(SORT);i=0;res=[];score=0;combo=0;begin("分類點選");show()}
+function startReview(){const ids=WRONG_IDS();if(!ids.length){wrongPage();return}chap=RV;queue=shuffle(BANK.filter(q=>ids.includes(q.id))).slice(0,ROUND);i=0;res=[];picks=[];notes=[];score=0;combo=0;view="quiz";tabs("wrong");begin(RV);show()}
+function startSort(){view="sort";tabs("sort");chap=null;queue=shuffle(SORT);i=0;res=[];picks=[];notes=[];score=0;combo=0;begin("分類點選");show()}
 function report(){
   quit();view="rep";tabs("rep");tray(0);
   const Q=LOG.filter(r=>r.m==="quiz"),ok=Q.filter(r=>r.ok).length,stus=new Set(LOG.map(r=>r.stu));
