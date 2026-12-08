@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <title>A'phar｜接藥小遊戲</title>
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
-<meta name="description" content="A'phar 藥理接藥小遊戲：10 個單元、100 題，移動藥籃接住正確的藥物，答對 8 成(80 分)就能解鎖下一單元。">
+<meta name="description" content="A'phar 藥理接藥小遊戲：10 個單元、100 題，移動藥籃接住正確的藥物，答對 7 成(70 分)就能解鎖下一單元。">
 <meta property="og:type" content="website">
 <meta property="og:site_name" content="A'phar">
 <meta property="og:title" content="A'phar｜接藥小遊戲">
@@ -257,7 +257,7 @@ body {
         <div class="s-body center">
           <h1>接藥小遊戲</h1>
           <p>上方出題，藥物會從天上掉下來。移動藥籃，接住<strong>符合題目</strong>的那一顆。</p>
-          <p>每題只能接一顆，接對得 10 分。一個單元 10 題，<strong>答對 8 題(80 分)</strong>就能解鎖下一單元。</p>
+          <p>每題只能接一顆，接對得 10 分。一個單元 10 題，<strong>答對 7 題(70 分)</strong>就能解鎖下一單元。</p>
           <label class="name-field" for="nameInput">幫你的藥籃取個名字
             <input id="nameInput" maxlength="8" placeholder="例如：小明" autocomplete="off">
           </label>
@@ -658,8 +658,8 @@ addEventListener("pagehide", quitUnit);
 // ---------- 進度（每個單元的最高分） ----------
 let BEST = load("drugCatchBest");
 if (!Array.isArray(BEST) || BEST.length !== UNITS.length) BEST = UNITS.map(() => null);
-// 過關門檻：答對 8 成(80 分)就算過關、解鎖下一單元
-const PASS = 80;
+// 過關門檻：答對 7 成(70 分)就算過關、解鎖下一單元
+const PASS = 70;
 const unlocked = i => i === 0 || BEST[i - 1] >= PASS;
 
 // ---------- 遊戲狀態 ----------
@@ -816,7 +816,7 @@ function endUnit() {
   const wrongN = S.log.filter(l => !l.right).length;
   $("endNote").textContent = passed
     ? (last ? "10 個單元全部過關，恭喜！" : `已解鎖單元 ${u + 2}：${UNITS[u + 1].name}`)
-    : `錯了 ${wrongN} 題，答對 8 題就能過關。先看下面的錯題檢討，再重新挑戰；題目順序會重新洗牌。`;
+    : `錯了 ${wrongN} 題，答對 7 題就能過關。先看下面的錯題檢討，再重新挑戰；題目順序會重新洗牌。`;
   const btns = [];
   if (passed && !last) btns.push(`<button class="btn" data-act="next">下一單元</button>`);
   if (!passed) btns.push(`<button class="btn" data-act="retry">重新挑戰</button>`);
