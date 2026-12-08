@@ -971,7 +971,7 @@ function openReport() {
   $("btnRepBack").focus();
 }
 $("btnRepBack").onclick = openUnits;
-// ---------- 本週排行(leaderboard.json 由排程每 2 小時從試算表更新) ----------
+// ---------- 本週排行(leaderboard.json 用 tools/make_leaderboard.py 從試算表產生，老師要看時再手動更新) ----------
 // 排序：本週過關單元數 → 同分比本週答對題數；沒填暱稱的不上榜
 let RANK = null;
 function loadRank() { return fetch("leaderboard.json?t=" + Date.now(), { cache: "no-store" }).then(r => r.ok ? r.json() : null).then(d => { RANK = d; return d; }).catch(() => null); }
@@ -986,9 +986,9 @@ function openRank() {
     const top = list.slice(0, 10);
     const row = (x, extra) => `<li class="${x.rank <= 3 ? "top" : ""}${x.name === n ? " me" : ""}${extra || ""}"><span class="no">${x.rank}</span><span class="nm">${esc(x.name)}</span><span class="sc">過關 <b>${x.units}</b> 單元・答對 ${x.ok} 題</span></li>`;
     $("rankBody").innerHTML = `<h2>本週排行${RANK ? `<small style="font-size:13px;font-weight:700;color:var(--muted);margin-left:6px">${esc(RANK.week)}</small>` : ""}</h2>
-      <p class="hint">先比本週過關的單元數，一樣多再比答對題數。每週一重新計算，大約每 2 小時更新一次${RANK ? `(上次更新 ${esc(RANK.updated)})` : ""}。</p>
+      <p class="hint">先比本週過關的單元數，一樣多再比答對題數。每週一重新計算，排名不是即時的${RANK ? `(上次更新 ${esc(RANK.updated)})` : ""}。</p>
       ${!RANK ? `<p class="hint">排行榜載入失敗，請確認網路後再打開一次。</p>` : top.length ? `<ol class="rank">${top.map(x => row(x)).join("")}</ol>` : `<p class="hint">這週還沒有人上榜，快去搶第一名！</p>`}
-      ${RANK ? (!n ? `<p class="hint"><b>填上暱稱才能上榜喔！</b>回到第一步「取名字」就能填。</p>` : me && me.rank > 10 ? `<p class="hint">你的名次：</p><ol class="rank">${row(me)}</ol>` : !me ? `<p class="hint">你(${esc(n)})這週還沒上榜，玩完一關、等下次更新就會出現。</p>` : "") : ""}`;
+      ${RANK ? (!n ? `<p class="hint"><b>填上暱稱才能上榜喔！</b>回到第一步「取名字」就能填。</p>` : me && me.rank > 10 ? `<p class="hint">你的名次：</p><ol class="rank">${row(me)}</ol>` : !me ? `<p class="hint">你(${esc(n)})這週還沒上榜，玩完一關，下次更新排名時就會出現。</p>` : "") : ""}`;
   };
   draw(); $("ovRank").hidden = false; $("btnRankBack").focus();
   loadRank().then(() => { if (!$("ovRank").hidden) draw(); });
