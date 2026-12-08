@@ -689,7 +689,7 @@ function buildQueue() {
   S.items = []; S.spawnT = 0.4;
   qT = Date.now();
 }
-const speed = () => 88 + S.unit * 4 + S.qi * 2;
+const speed = () => 100 + S.unit * 4 + S.qi * 2; // 落下速度(2026-12-09 由 88 調快到 100)
 const gap = () => 2.0 - S.unit * 0.03 - S.qi * 0.015;
 const FORMS = ["capsule", "tablet", "powder"];
 const TABLETS = [["#f7f4ec", "#cfc6b0"], ["#ffd9d6", "#d99a94"], ["#d6e9ff", "#8fb2d9"], ["#fff0b3", "#d4b95a"], ["#dcf3df", "#8cc29a"]];
