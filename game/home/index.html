@@ -36,7 +36,7 @@ footer{text-align:center;color:var(--soft);font-size:12px;margin-top:26px;letter
 </style></head><body><main>
 <h1><span class="en">A'phar</span> 學習站</h1>
 <div class="stats" aria-live="polite">
-<div class="stat exam" id="stExam" hidden><span>國考倒數</span><div class="ex" id="stExamL"></div></div>
+<div class="stat exam" id="stExam" hidden><span>國考倒數(推估)</span><div class="ex" id="stExamL"></div><em>以考期首日推估，以考選部公告為準</em></div>
 <div class="stat" id="stDays"><span>連續學習天數</span><b id="stDaysN">0<small>天</small></b><em id="stDaysD"></em></div>
 </div>
 <nav>
@@ -57,7 +57,7 @@ footer{text-align:center;color:var(--soft);font-size:12px;margin-top:26px;letter
   const box=document.getElementById("stExam");
   if(!next.length){document.querySelector(".stats").style.gridTemplateColumns="1fr";return}
   document.getElementById("stExamL").innerHTML=next.map(([n,d])=>{const days=Math.round((d-today)/864e5);
-    return `<p><span>${d.getMonth()+1}月 ${n}</span><b>${days===0?"今天":`${days}<small>天</small>`}</b></p>`}).join("");
+    return `<p><span>${n} 約${d.getMonth()+1}/${d.getDate()}</span><b>${days===0?"今天":`${days}<small>天</small>`}</b></p>`}).join("");
   box.hidden=false;
 })();
 // 連續學習天數：有作答的日子(接藥小遊戲、練功房、歷屆試題都算)，今天還沒練不會斷，昨天沒練就歸零
