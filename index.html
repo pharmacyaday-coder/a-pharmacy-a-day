@@ -225,6 +225,16 @@ body {
 .rep h2 { margin: 0; font-size: 22px; font-weight: 900; }
 .rep h3 { margin: 4px 0 0; font-size: 15px; font-weight: 900; }
 .rep .hint { margin: 0; font-size: 12px; color: var(--muted); line-height: 1.5; }
+.rep-btns { display: flex; gap: 6px; }
+/* 本週排行 */
+.rank { list-style: none; margin: 0; padding: 0; display: flex; flex-direction: column; gap: 6px; }
+.rank li { display: grid; grid-template-columns: 30px minmax(0, 1fr) auto; align-items: center; gap: 8px; background: var(--panel); border: 1px solid var(--line); border-radius: 10px; padding: 8px 12px; font-size: 14px; }
+.rank .no { font-family: var(--font-drug); font-weight: 700; font-size: 16px; color: var(--muted); text-align: center; }
+.rank li.top .no { color: var(--accent); }
+.rank .nm { font-weight: 700; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.rank .sc { font-size: 12px; color: var(--muted); text-align: right; font-variant-numeric: tabular-nums; }
+.rank .sc b { color: var(--ink); font-size: 14px; }
+.rank li.me { border: 2px solid var(--accent); background: color-mix(in srgb, var(--accent) 10%, var(--panel)); }
 .kpis { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 8px; }
 .kpi { background: var(--panel); border: 1px solid var(--line); border-radius: 10px; padding: 8px 6px; text-align: center; }
 .kpi b { display: block; font-family: var(--font-drug); font-size: 20px; font-variant-numeric: tabular-nums; line-height: 1.2; }
@@ -339,6 +349,15 @@ body {
         <div class="s-foot row2">
           <button class="btn ghost" id="btnClearLog">清除紀錄</button>
           <button class="btn big" id="btnRepBack">回單元列表</button>
+        </div>
+      </div>
+    </div>
+
+    <div class="overlay screen" id="ovRank" hidden>
+      <div class="screen-in">
+        <div class="rep" id="rankBody"></div>
+        <div class="s-foot row2">
+          <button class="btn big" id="btnRankBack">回單元列表</button>
         </div>
       </div>
     </div>
@@ -865,7 +884,7 @@ function endUnit() {
   $("endBtns").innerHTML = btns.join("");
   const fresh = checkBadges();
   document.querySelectorAll("#endExtra, .end-head .new-badge").forEach(el => el.remove());
-  $("endNote").insertAdjacentHTML("afterend", `<p class="end-extra" id="endExtra">${S.maxCombo >= 2 ? `最高連對 ${S.maxCombo} 題` : ""}</p>${fresh.map(b => `<span class="new-badge">★ 獲得徽章：${b.name}</span>`).join("")}`);
+  $("endNote").insertAdjacentHTML("afterend", `<p class="end-extra" id="endExtra">${[S.maxCombo >= 2 ? `最高連對 ${S.maxCombo} 題` : "", !myName() ? "填上暱稱才能上本週排行榜" : myRank() ? `本週排行第 ${myRank().rank} 名` : ""].filter(Boolean).join("・")}</p>${fresh.map(b => `<span class="new-badge">★ 獲得徽章：${b.name}</span>`).join("")}`);
   // 錯題排前面並附說明(過關但有錯題時也一樣)
   const rows = [...S.log.filter(l => !l.right), ...S.log.filter(l => l.right)];
   $("review").innerHTML = rows.map(l => l.right
@@ -893,7 +912,8 @@ function openUnits() {
   if (S) { S.mode = "idle"; S.items = []; S.queue = []; }
   updateCtl();
   const passedN = BEST.filter(b => b >= PASS).length;
-  $("progress").innerHTML = `<span>已通過 <b>${passedN}</b> / ${UNITS.length} 個單元</span><button class="rep-btn" type="button" id="btnReport">學習報告</button>`;
+  $("progress").innerHTML = `<span>已通過 <b>${passedN}</b> / ${UNITS.length} 個單元</span><span class="rep-btns"><button class="rep-btn" type="button" id="btnRank">本週排行</button><button class="rep-btn" type="button" id="btnReport">學習報告</button></span>`;
+  $("btnRank").onclick = openRank;
   $("progress").nextElementSibling?.classList.contains("badges") && $("progress").nextElementSibling.remove();
   $("progress").insertAdjacentHTML("afterend", badgeRow());
   $("btnReport").onclick = openReport;
@@ -950,6 +970,29 @@ function openReport() {
   $("btnRepBack").focus();
 }
 $("btnRepBack").onclick = openUnits;
+// ---------- 本週排行(leaderboard.json 由排程每 2 小時從試算表更新) ----------
+// 排序：本週過關單元數 → 同分比本週答對題數；沒填暱稱的不上榜
+let RANK = null;
+function loadRank() { return fetch("leaderboard.json?t=" + Date.now(), { cache: "no-store" }).then(r => r.ok ? r.json() : null).then(d => { RANK = d; return d; }).catch(() => null); }
+loadRank();
+const myName = () => (CFG && CFG.name ? CFG.name.trim() : "");
+function myRank() { const n = myName(); return n && RANK && RANK.list ? RANK.list.find(x => x.name === n) : null; }
+function openRank() {
+  hideAll();
+  const draw = () => {
+    const n = myName(), me = myRank();
+    const list = RANK && RANK.list ? RANK.list : [];
+    const top = list.slice(0, 10);
+    const row = (x, extra) => `<li class="${x.rank <= 3 ? "top" : ""}${x.name === n ? " me" : ""}${extra || ""}"><span class="no">${x.rank}</span><span class="nm">${esc(x.name)}</span><span class="sc">過關 <b>${x.units}</b> 單元・答對 ${x.ok} 題</span></li>`;
+    $("rankBody").innerHTML = `<h2>本週排行${RANK ? `<small style="font-size:13px;font-weight:700;color:var(--muted);margin-left:6px">${esc(RANK.week)}</small>` : ""}</h2>
+      <p class="hint">先比本週過關的單元數，一樣多再比答對題數。每週一重新計算，大約每 2 小時更新一次${RANK ? `(上次更新 ${esc(RANK.updated)})` : ""}。</p>
+      ${!RANK ? `<p class="hint">排行榜載入失敗，請確認網路後再打開一次。</p>` : top.length ? `<ol class="rank">${top.map(x => row(x)).join("")}</ol>` : `<p class="hint">這週還沒有人上榜，快去搶第一名！</p>`}
+      ${RANK ? (!n ? `<p class="hint"><b>填上暱稱才能上榜喔！</b>回到第一步「取名字」就能填。</p>` : me && me.rank > 10 ? `<p class="hint">你的名次：</p><ol class="rank">${row(me)}</ol>` : !me ? `<p class="hint">你(${esc(n)})這週還沒上榜，玩完一關、等下次更新就會出現。</p>` : "") : ""}`;
+  };
+  draw(); $("ovRank").hidden = false; $("btnRankBack").focus();
+  loadRank().then(() => { if (!$("ovRank").hidden) draw(); });
+}
+$("btnRankBack").onclick = openUnits;
 $("btnClearLog").onclick = e => {
   const b = e.currentTarget;
   if (b.dataset.sure) { LOG = []; store("drugCatchLog", LOG); openReport(); }
@@ -969,7 +1012,7 @@ $("unitList").addEventListener("click", e => {
 $("unitList").addEventListener("dblclick", e => {
   const b = e.target.closest("button[data-i]"); if (b && !b.disabled) { BGM.start(); startUnit(+b.dataset.i); }
 });
-function hideAll() { ["ovStart", "ovSetup", "ovUnits", "ovFeedback", "ovEnd", "ovPause", "ovReport"].forEach(id => $(id).hidden = true); }
+function hideAll() { ["ovStart", "ovSetup", "ovUnits", "ovFeedback", "ovEnd", "ovPause", "ovReport", "ovRank"].forEach(id => $(id).hidden = true); }
 
 
 // ---------- 背景音樂(Web Audio 即時產生) ----------
