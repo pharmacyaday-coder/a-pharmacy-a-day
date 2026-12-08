@@ -177,6 +177,10 @@ h1{font-size:34px;font-weight:800;letter-spacing:-.01em;margin:4px 0 14px}
 .subj button[aria-selected=true] .pb i{background:light-dark(#fff,#0d0d0d)}
 .prog{text-align:center;font-size:13px;color:var(--soft,#8e8e93);margin:-6px 0 12px}
 .prog b{color:var(--a)}
+.prog .rst{font:inherit;font-size:12px;font-weight:700;margin-left:8px;padding:3px 10px;border-radius:999px;border:1.5px solid var(--a);background:transparent;color:var(--a);cursor:pointer}
+.allok{margin:4px 0 6px;padding:12px;border-radius:14px;text-align:center;background:color-mix(in srgb,var(--a) 14%,transparent);border:1.5px solid var(--a)}
+.allok b{display:block;font-size:17px;color:var(--a)}
+.allok span{font-size:13px;color:var(--soft,#8e8e93)}
 .lv{container-type:inline-size}
 .lv1{display:block;white-space:nowrap;letter-spacing:0;font-size:min(17px,calc((100cqw - 2px)/var(--n)))}
 .lv:has(.lv1){padding-left:8px;padding-right:8px}
@@ -255,7 +259,10 @@ const K=n=>S.keys+n;
 function paint(){const r=document.documentElement.style;r.setProperty("--a",`light-dark(${S.light},${S.dark})`);r.setProperty("--b",`light-dark(${S.light},${S.dark})`);
  
  document.getElementById("subj").innerHTML=SUBJ.map(x=>`<button type="button" role="tab" data-k="${x.key}" aria-selected="${x===S}" style="--c:light-dark(${x.light},${x.dark})" aria-label="${x.short}，進度${progOf(x).pct}%"><span>${x.short}</span><span class="pb" aria-hidden="true"><i style="width:${progOf(x).pct}%"></i></span></button>`).join("");
- const pg=progOf(S),pe=document.getElementById("prog");if(pe)pe.innerHTML=`已完成 <b>${pg.pct}%</b>`;
+ const pg=progOf(S),pe=document.getElementById("prog");if(pe){pe.innerHTML=`已完成 <b>${pg.pct}%</b>${pg.pct>=100?`<button type="button" class="rst" id="rst">重新開始</button>`:""}`;
+ // 重新開始：這一科的完成紀錄和熟悉度歸零(錯題複習、作答紀錄保留)，要確認兩次才會清除
+ const rb=document.getElementById("rst");if(rb)rb.onclick=()=>{const k=+(rb.dataset.sure||0);if(k<2){rb.dataset.sure=k+1;rb.textContent=k?"最後確認：清除這科進度":"確定要重新開始？";return}
+  BEST={};FAM={};ls.set(K("best"),BEST);ls.set(K("fam"),FAM);paint();if(view==="levels")levels()}}
  document.querySelectorAll("#subj button").forEach(b=>b.onclick=()=>switchSubj(b.dataset.k))}
 const ROUND=10;
 const $=id=>document.getElementById(id);
@@ -351,12 +358,14 @@ function show(){
   answered=false;tray(queue.length);const c=$("card");
   if(i>=queue.length){
     const n=res.filter(x=>x).length;
-    if(live){record({m:"end",c:chap||"分類點選",n:queue.length,ok:n,score,dur:Math.round((Date.now()-t0)/1000)});live=false;if(view==="quiz"&&chap&&chap!==RV){const b=BEST[chap];if(!b||n/queue.length>b.ok/b.n){BEST[chap]={ok:n,n:queue.length};ls.set(K("best"),BEST);paint()}}}
-    c.innerHTML=`<div class="end"><p class="qn" style="justify-content:center">${esc(chap||"分類點選")}，本關結束</p><div class="big">${n}/${queue.length}</div><p class="q">總分${score}分</p>${view==="quiz"&&chap&&chap!==RV?`<p class="qn" style="justify-content:center;margin:0">${n/queue.length>=0.7?"已完成這個單元 ✓":"答對 7 成就能完成這個單元"}</p>`:""}<div class="rate" id="rate"><p class="qn" style="justify-content:center">${chap===RV?"這些錯題你有多熟？":"這個單元你有多熟？"}</p><div class="chips self">${["還不熟","大概懂","很有把握"].map((t,k)=>`<button class="chip" data-s="${k+1}" aria-pressed="false">${t}</button>`).join("")}</div><textarea id="rtxt" placeholder="這關最想記住的一個重點是？(選填)" maxlength="200"></textarea><button class="next ghost" id="rsend">記下來</button></div><button class="next ghost" id="share">分享成績</button><button class="next" id="again">再玩一次</button>${view==="quiz"&&chap!==RV&&WRONG_IDS().length?`<button class="next ghost" id="towrong">去錯題複習(${WRONG_IDS().length}題)</button>`:""}<button class="next ghost" id="back">回主題列表</button></div>`;
+    let allDone=false;if(live){const before=progOf(S).pct;record({m:"end",c:chap||"分類點選",n:queue.length,ok:n,score,dur:Math.round((Date.now()-t0)/1000)});live=false;if(view==="quiz"&&chap&&chap!==RV){const b=BEST[chap];if(!b||n/queue.length>b.ok/b.n){BEST[chap]={ok:n,n:queue.length};ls.set(K("best"),BEST);paint()}}allDone=before<100&&progOf(S).pct>=100}
+    const nextS=SUBJ.find(x=>x!==S&&progOf(x).pct<100);
+    c.innerHTML=`<div class="end"><p class="qn" style="justify-content:center">${esc(chap||"分類點選")}，本關結束</p>${allDone?`<div class="allok"><b>🎉 ${esc(S.short)}全部完成！</b><span>每個單元都答對 7 成以上，可以去練別科，或用「錯題複習」再加強${nextS?"":"。五科全部完成，太強了！"}</span>${nextS?`<button class="next" id="gonext" style="margin-top:8px">去練${esc(nextS.short)}</button>`:""}</div>`:""}<div class="big">${n}/${queue.length}</div><p class="q">總分${score}分</p>${view==="quiz"&&chap&&chap!==RV?`<p class="qn" style="justify-content:center;margin:0">${n/queue.length>=0.7?"已完成這個單元 ✓":"答對 7 成就能完成這個單元"}</p>`:""}<div class="rate" id="rate"><p class="qn" style="justify-content:center">${chap===RV?"這些錯題你有多熟？":"這個單元你有多熟？"}</p><div class="chips self">${["還不熟","大概懂","很有把握"].map((t,k)=>`<button class="chip" data-s="${k+1}" aria-pressed="false">${t}</button>`).join("")}</div><textarea id="rtxt" placeholder="這關最想記住的一個重點是？(選填)" maxlength="200"></textarea><button class="next ghost" id="rsend">記下來</button></div><button class="next ghost" id="share">分享成績</button><button class="next" id="again">再玩一次</button>${view==="quiz"&&chap!==RV&&WRONG_IDS().length?`<button class="next ghost" id="towrong">去錯題複習(${WRONG_IDS().length}題)</button>`:""}<button class="next ghost" id="back">回主題列表</button></div>`;
     let star=0;c.querySelectorAll(".self .chip").forEach(b=>b.onclick=()=>{star=+b.dataset.s;c.querySelectorAll(".self .chip").forEach(x=>x.setAttribute("aria-pressed",x===b))});
     $("rsend").onclick=()=>{if(!star){$("rsend").textContent="請先選一個熟悉程度";return}record({m:"rate",c:chap||"分類點選",star,txt:$("rtxt").value.trim()});if(chap&&chap!==RV){FAM[chap]=star;ls.set(K("fam"),FAM)}$("rate").innerHTML=`<p class="thanks" style="text-align:center">${["已記下，這個單元再多練幾次就會熟！","已記下，再複習一下錯題就更穩了！","已記下，很有把握，繼續保持！"][star-1]}</p>`};
     $("again").onclick=()=>view==="sort"?startSort():chap===RV?startReview():startChap(chap);$("back").onclick=()=>view==="sort"?startSort():chap===RV?wrongPage():levels();
     if($("towrong"))$("towrong").onclick=wrongPage;
+    if($("gonext"))$("gonext").onclick=()=>switchSubj(nextS.key);
     $("share").onclick=()=>shareCard(chap===RV?"錯題複習":chap,n,queue.length,score);
     if(chap===RV){$("again").textContent=WRONG_IDS().length?"再複習一次":"錯題都複習完了";$("again").disabled=!WRONG_IDS().length;$("back").textContent="回錯題複習"}return;
   }
