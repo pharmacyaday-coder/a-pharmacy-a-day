@@ -16,6 +16,10 @@ nav{display:grid;gap:12px}
 .stat span{display:block;font-size:13px;color:var(--soft)}
 .stat b{display:block;font-size:30px;line-height:1.15;margin:2px 0 0;color:var(--a);font-variant-numeric:tabular-nums}
 .stat b small{font-size:14px;margin-left:2px;color:var(--soft);font-weight:600}
+.stat .ex{display:grid;gap:4px;margin-top:6px}
+.stat .ex p{margin:0;display:flex;align-items:baseline;justify-content:space-between;gap:6px;font-size:13px;color:var(--soft)}
+.stat .ex p b{display:inline;font-size:22px;margin:0}
+.stat .ex p b small{font-size:12px}
 .stat em{display:block;font-style:normal;font-size:12px;color:var(--soft);margin-top:2px}
 nav a{display:flex;align-items:center;gap:14px;padding:16px 18px;background:var(--card);border:1px solid var(--line);border-radius:18px;color:inherit;text-decoration:none;box-shadow:0 1px 2px light-dark(rgba(0,0,0,.04),rgba(0,0,0,.4));transition:transform .12s}
 nav a:active{transform:scale(.98)}
@@ -32,7 +36,7 @@ footer{text-align:center;color:var(--soft);font-size:12px;margin-top:26px;letter
 </style></head><body><main>
 <h1><span class="en">A'phar</span> 學習站</h1>
 <div class="stats" aria-live="polite">
-<div class="stat" id="stExam" hidden><span id="stExamT">距離國考</span><b id="stExamN"></b><em id="stExamD"></em></div>
+<div class="stat exam" id="stExam" hidden><span>國考倒數</span><div class="ex" id="stExamL"></div></div>
 <div class="stat" id="stDays"><span>連續學習天數</span><b id="stDaysN">0<small>天</small></b><em id="stDaysD"></em></div>
 </div>
 <nav>
@@ -46,14 +50,14 @@ footer{text-align:center;color:var(--soft);font-size:12px;margin-top:26px;letter
 <script>
 // 國考倒數：考選部公告的考試日期(新的一次公告後加進來)；過了最後一次就只顯示連續學習天數
 (function(){
-  const EXAMS=[["116年第一次藥師國考","2027-01-16"]];
+  // 同時顯示接下來兩次(1月、7月)，考完的那次自動消失
+  const EXAMS=[["116-1","2027-01-16"],["116-2","2027-07-24"]];
   const today=new Date();today.setHours(0,0,0,0);
-  const next=EXAMS.map(([n,d])=>[n,new Date(d+"T00:00:00")]).find(([,d])=>d>=today);
+  const next=EXAMS.map(([n,d])=>[n,new Date(d+"T00:00:00")]).filter(([,d])=>d>=today).slice(0,2);
   const box=document.getElementById("stExam");
-  if(!next){document.querySelector(".stats").style.gridTemplateColumns="1fr";return}
-  const days=Math.round((next[1]-today)/864e5);
-  document.getElementById("stExamN").innerHTML=days===0?"就是今天":`${days}<small>天</small>`;
-  document.getElementById("stExamD").textContent=`${next[1].getMonth()+1}/${next[1].getDate()} 開考`;
+  if(!next.length){document.querySelector(".stats").style.gridTemplateColumns="1fr";return}
+  document.getElementById("stExamL").innerHTML=next.map(([n,d])=>{const days=Math.round((d-today)/864e5);
+    return `<p><span>${d.getMonth()+1}月 ${n}</span><b>${days===0?"今天":`${days}<small>天</small>`}</b></p>`}).join("");
   box.hidden=false;
 })();
 // 連續學習天數：有作答的日子(接藥小遊戲、練功房、歷屆試題都算)，今天還沒練不會斷，昨天沒練就歸零
