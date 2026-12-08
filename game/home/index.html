@@ -90,13 +90,13 @@ document.getElementById("share").onclick=async()=>{
 (function(){
   const get=k=>{try{return JSON.parse(localStorage.getItem(k))}catch(e){return null}};
   const bar=(el,pct,label,color)=>{el.style.setProperty("--pc",color);el.innerHTML=`<span class="bar"><i style="width:${pct}%"></i></span><span>${label}</span>`;el.hidden=false};
-  // 練功房：五科「玩完過一關的單元數」加總÷單元總數
+  // 練功房：五科「已通過的單元數(最佳成績答對7成以上)」加總÷單元總數
   const SUBJ=[["yl","aphar_yl_",48],["sy","aphar_sy_",8],["zy","aphar_zy_",14],["yj","aphar_",19],["bp","aphar_bp_",19]];
   const units=get("aphar_units")||{};let done=0,tot=0;
   SUBJ.forEach(([k,pre,n])=>{const best=get(pre+"best")||{},names=Array.isArray(units[k])?units[k]:null;
-    const t=names?names.length:n,d=names?names.filter(x=>best[x]).length:Object.keys(best).filter(x=>x!=="錯題複習").length;tot+=t;done+=Math.min(d,t)});
+    const ok=x=>{const b=best[x];return!!(b&&b.n&&b.ok/b.n>=0.7)};const t=names?names.length:n,d=names?names.filter(ok).length:Object.keys(best).filter(x=>x!=="錯題複習"&&ok(x)).length;tot+=t;done+=Math.min(d,t)});
   const pct=tot?Math.round(done/tot*100):0;
-  bar(document.getElementById("pgPractice"),pct,`總進度 ${pct}%`,"light-dark(#e0843c,#ffb27a)");
+  bar(document.getElementById("pgPractice"),pct,`已通過 ${pct}%`,"light-dark(#e0843c,#ffb27a)");
   // 接藥小遊戲：答對7成(70分)以上過關的單元數／10關
   const cb=get("drugCatchBest");const cn=Array.isArray(cb)?cb.length:10,cd=Array.isArray(cb)?cb.filter(x=>x>=70).length:0;
   bar(document.getElementById("pgCatch"),Math.round(cd/cn*100),`已過關 ${cd}／${cn} 關`,"light-dark(#2f8fd0,#8ccaf5)");

@@ -244,18 +244,18 @@ const SUBJ=[
  {key:"zy",name:"中藥隨手練",short:"中藥",light:"#1f6b45",dark:"#6fcf97",bank:"data/zy.json",pre:"中藥｜",keys:"aphar_zy_"},
  {key:"yj",name:"藥劑隨手練",short:"藥劑",light:"#0b3550",dark:"#7cb8e8",bank:"../pharmaceutics/bank.json",pre:"",keys:"aphar_"},
  {key:"bp",name:"生物藥劑隨手練",short:"生物藥劑",light:"#2a8fd4",dark:"#8ccaf5",bank:"data/bp.json",pre:"生物藥劑｜",keys:"aphar_bp_"}];
-// 進度：每科「玩完過一關的單元數／單元總數」。單元總數先用預設值，打開該科後依題庫更新並記在手機裡(學習站也讀這份)
+// 進度：每科「已通過的單元數／單元總數」，單元最佳成績答對 7 成以上才算通過(跟接藥小遊戲一樣)。單元總數先用預設值，打開該科後依題庫更新並記在手機裡(學習站也讀這份)
 const UNIT_N={yl:48,sy:8,zy:14,yj:19,bp:19};
 function unitNames(x){try{const u=JSON.parse(localStorage.getItem("aphar_units")||"{}");return Array.isArray(u[x.key])?u[x.key]:null}catch(e){return null}}
 function progOf(x){let best={};try{best=JSON.parse(localStorage.getItem(x.keys+"best")||"{}")||{}}catch(e){}
- const names=unitNames(x),tot=names?names.length:UNIT_N[x.key];const done=names?names.filter(n=>best[n]).length:Object.keys(best).filter(n=>n!=="錯題複習").length;
+ const names=unitNames(x),tot=names?names.length:UNIT_N[x.key];const pass=n=>{const b=best[n];return!!(b&&b.n&&b.ok/b.n>=0.7)};const done=names?names.filter(pass).length:Object.keys(best).filter(n=>n!=="錯題複習"&&pass(n)).length;
  return{done:Math.min(done,tot),tot,pct:tot?Math.round(Math.min(done,tot)/tot*100):0}}
 let S=SUBJ[0];try{const k=JSON.parse(localStorage.getItem("aphar_subj"));S=SUBJ.find(x=>x.key===k)||S}catch(e){}
 const K=n=>S.keys+n;
 function paint(){const r=document.documentElement.style;r.setProperty("--a",`light-dark(${S.light},${S.dark})`);r.setProperty("--b",`light-dark(${S.light},${S.dark})`);
  
  document.getElementById("subj").innerHTML=SUBJ.map(x=>`<button type="button" role="tab" data-k="${x.key}" aria-selected="${x===S}" style="--c:light-dark(${x.light},${x.dark})" aria-label="${x.short}，進度${progOf(x).pct}%"><span>${x.short}</span><span class="pb" aria-hidden="true"><i style="width:${progOf(x).pct}%"></i></span></button>`).join("");
- const pg=progOf(S),pe=document.getElementById("prog");if(pe)pe.innerHTML=`${esc(S.short)}進度 <b>${pg.pct}%</b>・玩過 ${pg.done}／${pg.tot} 個單元`;
+ const pg=progOf(S),pe=document.getElementById("prog");if(pe)pe.innerHTML=`${esc(S.short)}已通過 <b>${pg.pct}%</b>・${pg.done}／${pg.tot} 個單元(答對 7 成算通過)`;
  document.querySelectorAll("#subj button").forEach(b=>b.onclick=()=>switchSubj(b.dataset.k))}
 const ROUND=10;
 const $=id=>document.getElementById(id);
