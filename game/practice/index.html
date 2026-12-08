@@ -255,7 +255,7 @@ const K=n=>S.keys+n;
 function paint(){const r=document.documentElement.style;r.setProperty("--a",`light-dark(${S.light},${S.dark})`);r.setProperty("--b",`light-dark(${S.light},${S.dark})`);
  
  document.getElementById("subj").innerHTML=SUBJ.map(x=>`<button type="button" role="tab" data-k="${x.key}" aria-selected="${x===S}" style="--c:light-dark(${x.light},${x.dark})" aria-label="${x.short}，進度${progOf(x).pct}%"><span>${x.short}</span><span class="pb" aria-hidden="true"><i style="width:${progOf(x).pct}%"></i></span></button>`).join("");
- const pg=progOf(S),pe=document.getElementById("prog");if(pe)pe.innerHTML=`已通過 <b>${pg.pct}%</b>`;pe.title=`${pg.done}／${pg.tot} 個單元，答對 7 成算通過`;
+ const pg=progOf(S),pe=document.getElementById("prog");if(pe)pe.innerHTML=`已通過 <b>${pg.pct}%</b>`;
  document.querySelectorAll("#subj button").forEach(b=>b.onclick=()=>switchSubj(b.dataset.k))}
 const ROUND=10;
 const $=id=>document.getElementById(id);
