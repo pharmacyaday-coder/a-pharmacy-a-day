@@ -1,0 +1,451 @@
+<!doctype html><html><head><meta charset=utf8><meta name=viewport content="width=device-width,initial-scale=1,viewport-fit=cover"><style>:root{color-scheme:light;box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}html{scroll-padding-top:env(safe-area-inset-top,0px)}body{margin:0;padding:0;font:14px -apple-system,BlinkMacSystemFont,sans-serif;background:#fff;color:#000}img{max-width:100%}[hidden]:not([hidden=until-found i]){display:none!important}</style></head><body>
+<style>@font-face{font-family:"KleeT";font-weight:600;font-display:block;src:url(data:font/woff2;base64,d09GMgABAAAAAAT0ABAAAAAACNAAAAScAAEAAAAAAAAAAAAAAAAAAAAAAAAAAAAAGYIGGyAcKgZgADQRCAqGYIVlATYCJAMGCwYABCAFgxwHIBckGAYbNgdRlDBOBNlXCZwTTWHRH0bUeDlMNL26wqyWg/mkHrb86bvx8LZGvr8zB4iewALFA5bQs7/UyApbIUkoxvjz+8P+8t05CcmM9IT8AaW6teWVvOaUN28eb1OkKb4Aj8JNuu2NMeAC5gV3Wej85xxIwAOAvz9V/y+tCZaLt6AhrciYL7lQqGNP21qBeoH20AgUvEgl4iq4DXEf90TJ/FSBao/YvCpX1y8eoHrZUXm4u64SHNzdQEQGFrcREYHFHUQX4Y4fFLJ6zRY+IMrdIu3s1g4qqnpfsemeKuEFn4aVdlW3rJP35mUSLcf1XyfMQ5UEUQC0EZmgfk7dRBmROXhmIBL3Kmv1y3IxDgVlmbbEekZMqnMzITGmZW5gq3J6VUTzUTxptWBnsTgxDBmZolqz9d3zPSwe/9vbKi67yWdAGVM+4nVxFGNYEAUS2nlEq/IaxhlF9PE5jl4asACItY8FZIh8qJpYBXEXGEhK9XsmSslsiYx4WdTUFmiZlWzQVPIEy4YD3zRv2sH2io+vi4eHws3NJozExAxWuMFpTqZbZrZvcH19UlHh4UcwYbfKREw0Y5rFx2vYMHQBkIw69+iR9bpx8tbNp0+dpvZKtUxPY5qXQbP8OAbnAYiW2VkwsV3i8ePbG6Bv507QovnkSSHePE1CsL04duuo1ozMjLdWagu07DlgOMn2iq9zsE7m0CPzs0+fHgQtO2yT7cSQvn36kzskn0ZNbZg5CovPP9IXGrbZzdtv22w7p8+O93qsphpGa9PRMuVw4I6Fq6aEt/nI9L6zF181K24KD+17pD+NSWtZPCDLnN7P03+PrWNSI3CfCUONvpE4IG4LRUQF4QjyeirwE6HHwTwZMuZyrgWVM7OXaJ4mvGrUuMgDHC9GKJM0hUukl4SRULB4BmEeTbDrL2Ih4WNhmQP4BSiAIA8JmuTt03EhUYrzwdWDMgLD7J04GtECnlZBvv6zdfGYpBGv6g0w9XgcCrhkk2LyFK8ggfXbVTu6xgR17sR2Jikk7anWW2bkxAnIGQCICxdXAFEJkCXmqdYRFiaILmuzFHfXeJClDkly0HJ1m7kHIho84y0CP0Im7TbiBAicwlHmvm//nn5yi9OK9WHYklsMyxIETQrbjmiF7OS2EBXJs9eGd/D2b4ZhMEeJiJIMIkHFDmHu8ixR1EI7rTrVw0CbODqwnApY9S8lKZ+7RzidQlWXUMSk3GRZhgIEJAUFFcMSSiBdWoleZD0v4FCZJEtpnbAXxG/C3BcgED39vLF4Kylsf8Sl//D59T0G/8azlC2n0ofkBFQqQJDP/r8j/TfIn34KGcSu54qsQxSxKjgjGLeqHPCIXIOnjGQY9UYWGr0gk3l/4/mcrNAbiF+l4VC1JpE5VAwKTZc31C9deQ8rTGTOeES/6YZKwiJg91xLRgv0ulKlyavjl3QyzUhPD4U5TRlQXeCSRNBDkoh0FlTgaDrrgKbHbLzB1nNNbD9xjyBgrEh4uDsEioGHUA10DfT1je08O7s3JmB1qDv4ySw8w7Afy5uDQZxHZrDctOZo5jr/zxP/7S+aEk4fEB/AZNJTAAA=) format("woff2");unicode-range:U+7DF4}@font-face{font-family:"KleeT";font-weight:600;font-display:block;src:url(data:font/woff2;base64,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) format("woff2");unicode-range:U+0027,U+0041,U+0061,U+0068,U+0070,U+0072}@font-face{font-family:"KleeT";font-weight:600;font-display:block;src:url(data:font/woff2;base64,d09GMgABAAAAAAPoABAAAAAAB1AAAAORAAEAAAAAAAAAAAAAAAAAAAAAAAAAAAAAGYIGGyAcKgZgADQRCAqDYIMqATYCJAMGCwYABCAFgxwHIBckGAYb+wUgHoVxmxNOUZ02v4FcbBUpHv5/7X/73LlfXKOGJGgkqUW1OIsQifQXInilPZrp6lCZIbtsVojNkzf3UhuQ3wkVRaKTXW5foq6wcXWp3tp/TwP7ufEUoCONUGn76RWbpYN0wAeJB7xUoOCNx4NBCgDG5lrBlNV8MBEP4dHj008VaHbPWqjG7dTsYuB6Zh0nB4XDCWSgcBuUEhB/DcoGEP8NWiUohIMka9ct3jEQVU0UWZvTkxy52u5MFXC7sWF4di0KVJWyQeglnrCRN7U/n7APTqVQFkKSRQvsw2xPYi7axB0mIbs13mqcLaiAZ6QM1X8AIMYid3BCt5xd5sBrkItjqRxgpMemCzhwWBwHgWFB9WaLdiurCMR3XOOKqP+X5BKyBwREPe0BTCORUKAfIsiOmoY8GZzO///dbew1CMBwH28FCeQBtc474AZc8uQqXlenGhiAti0v083Gvc5yunnetLmfbgaPTIaWmJaBEkBj2LMMN6Tp+vndb7VvDIzejeJB8IgWL1+/XjYywSuun0chCT1/zXWeukuHzu7bFlZ2BKOr/ab9Ei/GjFnxFqBtw/l8Zp2LnaBt8/M9MH6ot3lluj7VIZO+4G6LWdkVzWfPJiGnPympbPSKd+/ludKt8wmOmVyhUf33+aVOLO1wGQLRiMOQcNkU60z+aWnd+RDHrug6iDYT2CYz7P3EW2uSIjG3gwVGhgey7VN5lxkCp3hJwshhVuia92xPZ9ElcxPU9HoGPJdmJxsD/NF7df1ZRvdy3Zqnm2cSieOb9gwakLdbuWMl9QbbdLHPj1jM/nsSOE05Bbv9K8kSiMsrQ/gQ5d+Mme3ABI7fuXnTBGPrVZhuWhpXV56v0CFotK8goKzQ+gkls6jxSAMAAjHyRLlDbF+nF/2PZJAX8GHkK4DfUfdDQUQ1UYwgJKBRAkEu/z2g+HMJcixAIIxNPCvBYSQ1kK0DfdbkMERkCvAUWNIwa5omnd7SwpZLmxlGG4wG+Vqj6XCUREVtHY6EiJiWvUD+U81esRMEwyxyggXmg8dVpAR4UkuwykSxe5zTxJ77MTy11JpE8uNHREJLbJVGvnhUFPwIqShprQlGmWR8uNPEL+mmR/pGHqX5jiICChKJVOT4CgmIrCLXgBPAVwB//qKkKpOlSNRB4c72gdIhp4mkjA17Wi64gFC/1ag1i9EN+vufRV60L7rIrLiI+BACbF4EAA==) format("woff2");unicode-range:U+623F}@font-face{font-family:"KleeT";font-weight:600;font-display:block;src:url(data:font/woff2;base64,d09GMgABAAAAAAPsABAAAAAABwwAAAOTAAEAAAAAAAAAAAAAAAAAAAAAAAAAAAAAGYIGGyAcKgZgADQRCAqDHIJ7ATYCJAMGCwYABCAFgxwHIBckGAYbzAUArgZs5wtDUEgtuzoYFBSOeJrMpi8G8fD9fv9b+5z77b7vqGWVZNLEJOLJNIlIIjE0mG7NPMF0yNcAu3KWD2jf4t5T6MSAJVSmy5VJ0SRucGmUa2ZpJvH0wDlXhVEiqRsNcIBpSV5URX6rBDvIO4HT/19e2wz8//dO38U/dmCd5wX6SBPZi8ZcIJskD3xMoA/WBA+pEwBma66Tg3IjHh9laFj6qgI0atOExk4PikiA0YbmmgrEbakpLEfc1tyqUvjsyK3Khc/O3LoqxGEBCU2SLB/vRDWRw1eHtekxcpb1Zb6kaAVe1x1RVUE5uy2/KE8W6/4+YR01fGVVJyiAYkh+TTZDqhRH13mMwGjqL2nSRnRwTRQNVANwtEZMkB7pflapMo9Bkd8lg4F0OtbAvM1iNexCjRMaTZq5JDwePvM3VUUW/C/FSYIDAcS7dGBgESTI9a4ohEg0DopBAubfrja9rUcALiK/vQQkQIHGL+M5+ZtAWu6ZJ399t/BCOXJ3nnSJGsHBF4e33R7So+anjfLDkkOXwe4TSjxh9+OQ6D6YSRPd5mvgxruBC7HbaLouqnEai3KLQvLX3YIO4qjK4cX1rk83H549oIjBq9uCySqTL5dg99OpeHEcsyL5EIZW9jszN7IJYeGAXyi2DK1P9lfp7c/XGtHd628fj2XJaZ+BzvsaRSWSK+hFb4Uug51OkF2p9itMmIiEa4/WTbEitsEVFp/4WUqCUprYtVmaqqhrY6SURtWLsgRNZn5+tatN5NfBVVnxQMqL3eemjPuXjWLiwt7TrNzYhJaAoyeb/ecIdqWIBEM8tHXQ4TqRfez+8LIQlZD4PmC2jsX0LB4ryfxeUNJxvZ0CYY3iegdVH5I940f59LSDzqEBCBC9rpkL2EB2m8f/xholhG/Xf4M/k3/OslpyP6UJ6pGAgOLkvy/5r6Hycz+Cc8VqfCPLkU4Wa1fDXWuQhkIUYoB7YEzQs4NJ0t5gipPPizQPM9RDVB2LCz3+eALNapQqVqIOx47NO8pJyEJhPVyFQjQRowavDPbk86O+6mNXSf79NWpxTJSoU0eglhtr1oqVqlOiXh4r+XiVrBXhVanTiFejXC3LK13L+tRF0/Pj0arid8QrVKmUH16FAnEKFatXIVcNW1Zs2bDhLkiycPHcd7Ia2RKS6jVqlfaxwI3pqiMUZ7DSKJPRjvgXk4X6QQvp5I+IL8Ek7oUAAAA=) format("woff2");unicode-range:U+529F}</style>
+<title>A'phar 練功房</title>
+<meta name="description" content="藥師國考近三年歷屆題，分科分單元闖關，答錯自動存進錯題複習。">
+<meta property="og:type" content="website">
+<meta property="og:title" content="A'phar 練功房">
+<meta property="og:description" content="藥師國考近三年歷屆題，分科分單元闖關，答錯自動存進錯題複習。">
+<meta property="og:image" content="https://pharmacyaday-coder.github.io/a-pharmacy-a-day/game/tcm/preview.png">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta property="og:url" content="https://pharmacyaday-coder.github.io/a-pharmacy-a-day/game/tcm/">
+<meta name="twitter:card" content="summary_large_image">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Noto+Sans+TC:wght@400;700;900&display=swap" rel="stylesheet">
+<style>
+/* VOICE everyday learning game, bright and quick
+   IDEA a pharmacy dispensing tray: each question is a capsule slot that fills when answered
+   PICTURE the capsule tray progress strip + a large question card; chapter shelf as level map
+   COLOUR mint ground, deep navy-teal ink (藥劑深藍), capsule coral + yellow, green/red feedback
+   TYPE Noto Sans TC 900 display + Noto Sans TC text
+   LAYOUT one phone-width column: title+stats, tabs, tray, card; chapter grid 2-3 columns */
+:root{color-scheme:light dark;--bg:light-dark(#e4f6ef,#0d2421);--card:light-dark(#fff,#16332f);--ink:light-dark(#0b3550,#e6f7f2);--soft:light-dark(#4f6b72,#9bbfb7);--line:light-dark(#bfe2d6,#2a4f49);--a:light-dark(#ff6b4a,#ff7d5e);--b:#ffcc33;--ok:light-dark(#14935f,#3ed39a);--okbg:light-dark(#dcf7ea,#123b2c);--no:light-dark(#d93a3a,#ff6b6b);--nobg:light-dark(#fde3e3,#43191b)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.55 "Noto Sans TC",system-ui,sans-serif;overflow-x:clip}
+.wrap{max-width:620px;margin:0 auto;padding-block:20px 32px;padding-left:max(16px,env(safe-area-inset-left,0px));padding-right:max(16px,env(safe-area-inset-right,0px))}
+header{display:flex;align-items:center;justify-content:space-between;gap:12px;flex-wrap:wrap}
+h1{font-size:34px;font-weight:900;line-height:1.05;letter-spacing:-.02em;margin:0}
+h2{font-size:20px;margin:0 0 10px}
+.stats{display:flex;gap:10px}
+.stat{background:var(--card);border:1px solid var(--line);border-radius:14px;padding:6px 12px;text-align:center}
+.stat b{display:block;font-size:22px;line-height:1.1;font-variant-numeric:tabular-nums}
+.stat span{font-size:13px;color:var(--soft)}
+.combo b{color:var(--a)}
+.snd{font:inherit;color:var(--ink);cursor:pointer;min-width:64px}
+.snd[aria-pressed=false] b{color:var(--soft);text-decoration:line-through}
+.snd[aria-pressed=true]{border-color:var(--a)}
+.tabs{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:6px;background:var(--card);border:1px solid var(--line);border-radius:999px;padding:5px;margin-top:16px}
+.tabs button{font:inherit;font-weight:700;font-size:15px;border:0;border-radius:999px;min-height:44px;background:transparent;color:var(--soft);cursor:pointer}
+.tabs button[aria-pressed=true]{background:var(--ink);color:var(--bg)}
+.who{display:flex;gap:8px;align-items:center;margin-top:12px;font-size:14px;color:var(--soft)}
+.who input{font:inherit;font-size:16px;flex:1;max-width:220px;padding:6px 10px;border-radius:10px;border:1px solid var(--line);background:var(--card);color:var(--ink)}
+.tray{display:flex;gap:6px;margin:16px 0 14px;padding:10px;background:light-dark(#c9ece0,#123430);border-radius:18px}
+.cap{flex:1;height:22px;padding:0;font:inherit;color:inherit;cursor:pointer;border-radius:999px;background:var(--card);border:2px solid var(--line);position:relative;overflow:hidden}
+.cap::after{content:"";position:absolute;inset:0 50% 0 0;background:color-mix(in srgb,var(--line) 60%,transparent)}
+.cap.ok{background:var(--ok);border-color:var(--ok)}.cap.ok::after{background:var(--b)}
+.cap.no{background:var(--no);border-color:var(--no)}.cap.no::after{background:color-mix(in srgb,var(--no) 55%,#fff)}
+.cap b{position:relative;z-index:1;display:grid;place-items:center;height:100%;font-size:12px;font-weight:800;line-height:1;color:var(--soft);font-variant-numeric:tabular-nums}
+.cap.ok b,.cap.no b{color:#fff;text-shadow:0 1px 2px rgba(0,0,0,.45)}
+.cap.now b{color:var(--ink)}
+.cap.now{border-color:var(--a);box-shadow:0 0 0 3px color-mix(in srgb,var(--a) 30%,transparent)}
+.card{background:var(--card);border:1px solid var(--line);border-radius:22px;padding:22px 20px;position:relative}
+.qn{font-size:14px;color:var(--soft);font-weight:700;display:flex;justify-content:space-between;gap:8px;flex-wrap:wrap}
+.tag{background:color-mix(in srgb,var(--a) 15%,transparent);color:var(--a);border-radius:999px;padding:0 10px;white-space:nowrap}
+.q{font-size:20px;font-weight:700;line-height:1.45;margin:8px 0 0;overflow-wrap:anywhere}
+.levels-h{text-align:center}
+.pre{margin:6px 0 0;font-size:16px;overflow-wrap:anywhere}
+.qimgs{display:grid;grid-template-columns:repeat(auto-fit,minmax(140px,1fr));gap:8px;margin-top:12px}
+.ctx{margin:0 0 6px;color:var(--soft)}sup{font-size:.72em;line-height:0;vertical-align:.55em}.oimg{display:block;width:100%;max-width:320px;height:auto;background:#fff;border-radius:8px}
+.qimgs img{display:block;width:100%;height:auto;background:#fff;border:1px solid var(--line);border-radius:10px;padding:4px}
+.item{font-size:clamp(26px,7vw,34px);font-weight:900;text-align:center;line-height:1.25;margin:12px 0 4px}
+.sub{text-align:center;color:var(--soft);font-size:14px;margin:0}
+.opts{display:grid;gap:10px;margin-top:14px}
+.opts.three{grid-template-columns:repeat(3,minmax(0,1fr))}
+.opt{font:inherit;font-size:17px;text-align:left;min-height:54px;padding:12px 16px;border-radius:16px;border:2px solid var(--line);background:var(--card);color:var(--ink);cursor:pointer;display:flex;gap:12px;align-items:center;transition:transform .12s;overflow-wrap:anywhere}
+.three .opt{justify-content:center;text-align:center;font-weight:700;padding:12px 6px}
+.opt:hover:not(:disabled){border-color:var(--a)}
+.opt:active:not(:disabled){transform:scale(.97)}
+.opt:focus-visible,.next:focus-visible,.lv:focus-visible{outline:3px solid var(--a);outline-offset:2px}
+.opt i{font-style:normal;font-weight:900;color:var(--soft);flex:none}
+.opt:disabled{cursor:default}
+.opt.ok{background:var(--okbg);border-color:var(--ok)}.opt.ok i{color:var(--ok)}
+.opt.no{background:var(--nobg);border-color:var(--no);animation:shake .3s}.opt.no i{color:var(--no)}
+@keyframes shake{25%{transform:translateX(-6px)}75%{transform:translateX(6px)}}
+.fb{margin-top:14px;border-radius:16px;padding:14px 16px;font-size:16px;overflow-wrap:anywhere}
+.fb.ok{background:var(--okbg)}.fb.no{background:var(--nobg)}
+.fb strong{display:block;font-size:18px;margin-bottom:2px}
+.fb.ok strong{color:var(--ok)}.fb.no strong{color:var(--no)}
+.fb p{margin:4px 0 0}
+.next{font:inherit;font-weight:900;font-size:18px;width:100%;min-height:54px;margin-top:12px;border:0;border-radius:16px;background:var(--a);color:#fff;cursor:pointer}
+.ghost{background:transparent;color:var(--ink);border:2px solid var(--line)}
+.pop{position:absolute;top:12px;right:16px;font-weight:900;color:var(--a);font-size:20px;animation:pop .7s forwards}
+@keyframes pop{from{opacity:1;transform:translateY(0)}to{opacity:0;transform:translateY(-24px)}}
+.levels{display:grid;grid-template-columns:repeat(auto-fill,minmax(150px,1fr));gap:10px}
+@media(max-width:600px){.levels{grid-template-columns:repeat(2,minmax(0,1fr));gap:8px}.lv{padding:10px 12px}.lv b{font-size:16px}}
+.lv{font:inherit;text-align:left;border:2px solid var(--line);background:var(--card);color:var(--ink);border-radius:16px;padding:12px 14px;cursor:pointer;min-height:84px;display:flex;flex-direction:column;justify-content:space-between;gap:6px}
+.lv:hover{border-color:var(--a)}
+.lv b{font-size:17px;line-height:1.3}
+.lv{text-align:center;align-items:center}
+.lv .bar{width:100%}
+.lv .me{display:block;font-size:12px;font-weight:600;color:var(--soft);margin-top:-2px}
+.lv .me em{font-style:normal}.lv .me .f1{color:var(--no)}.lv .me .f2{color:light-dark(#c77700,#ffb340)}.lv .me .f3{color:var(--ok)}
+.lv b{overflow-wrap:anywhere}.lv2{display:block;letter-spacing:0;font-size:14px;white-space:nowrap;line-height:1.35}
+.lv small{color:var(--soft);font-size:13px}
+.bar{height:6px;border-radius:9px;background:var(--line);overflow:hidden}
+.bar i{display:block;height:100%;background:var(--ok)}
+.end{text-align:center}
+.end .big{font-size:64px;font-weight:900;line-height:1;color:var(--a)}
+.rows{display:grid;gap:8px}
+.row{display:grid;grid-template-columns:7.5em minmax(0,1fr) max-content;gap:10px;align-items:center;font-size:15px}
+.row .bar{height:12px}
+.row span:last-child{white-space:nowrap;font-variant-numeric:tabular-nums;color:var(--soft)}
+.miss{margin:0;padding-left:1.2em;display:grid;gap:8px;font-size:15px}
+.flag{font:inherit;font-size:14px;background:transparent;border:0;color:var(--soft);text-decoration:underline;cursor:pointer;padding:10px 0;min-height:44px}
+.flagbox{margin-top:6px;padding:12px;border:1px solid var(--line);border-radius:14px;display:grid;gap:8px}
+.chips{display:flex;flex-wrap:wrap;gap:8px}
+.chip{font:inherit;font-size:15px;border:2px solid var(--line);background:var(--card);color:var(--ink);border-radius:999px;padding:8px 14px;min-height:44px;cursor:pointer}
+.chip[aria-pressed=true]{border-color:var(--a);background:color-mix(in srgb,var(--a) 15%,transparent)}
+.flagbox textarea,.rate textarea{font:inherit;font-size:16px;width:100%;min-height:64px;padding:8px 10px;border-radius:10px;border:1px solid var(--line);background:var(--card);color:var(--ink)}
+.stars{display:flex;justify-content:center;gap:6px;margin:6px 0}
+.star{font-size:34px;line-height:1;background:transparent;border:0;cursor:pointer;color:var(--line);min-width:44px;min-height:44px}
+.star.on{color:var(--b)}
+.self{justify-content:center;margin:8px 0 10px}
+.rate{margin-top:14px;text-align:left}
+.thanks{color:var(--ok);font-weight:700}
+.note{font-size:13px;color:var(--soft);margin-top:18px}
+.wlist{margin-top:16px;border:1px solid var(--line);border-radius:14px;padding:0 14px}
+.wlist summary{cursor:pointer;font-weight:900;font-size:17px;min-height:48px;display:flex;align-items:center;justify-content:space-between;gap:8px}
+.wlist summary span{font-size:13px;font-weight:700;color:var(--a)}
+.wlist[open] summary span{display:none}
+.wlist .miss{padding-bottom:14px}
+.kpis{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:10px;margin-bottom:16px}
+@media(prefers-reduced-motion:reduce){.opt,.opt.no,.pop{animation:none;transition:none}}
+
+/* ===== Apple 風格(款式 E)：淺灰底、白卡片、置中標題、分段控制 ===== */
+:root{--bg:light-dark(#f2f2f7,#000);--card:light-dark(#fff,#1c1c1e);--ink:light-dark(#1c1c1e,#f2f2f7);--soft:light-dark(#8e8e93,#98989d);--line:light-dark(#e5e5ea,#38383a);--a:light-dark(#1f5c3a,#6fcf97);--b:light-dark(#1f5c3a,#6fcf97);--ok:light-dark(#34c759,#30d158);--okbg:light-dark(#e9f8ed,#11291a);--no:light-dark(#ff3b30,#ff453a);--nobg:light-dark(#fdeceb,#2c1312);--fill:light-dark(#f2f2f7,#2c2c2e);--shadow:0 1px 2px rgba(0,0,0,.06),0 4px 14px rgba(0,0,0,.04)}
+body{font-family:"HalfDot",-apple-system,BlinkMacSystemFont,"PingFang TC","Noto Sans TC",system-ui,sans-serif}
+header{flex-direction:column;justify-content:center;align-items:stretch;gap:0;text-align:center}
+.eyebrow{margin:0;font-size:13px;font-weight:600;color:var(--soft);letter-spacing:.02em}
+h1{font-size:34px;font-weight:800;letter-spacing:-.01em;margin:4px 0 14px}
+.sig{margin:22px 0 0;text-align:center;font-size:11px;letter-spacing:.12em;color:var(--soft);opacity:.7}
+.stats{gap:0;background:var(--card);border-radius:14px;box-shadow:var(--shadow);padding:8px 0}
+.stat{flex:1;background:none;border:0;border-radius:0;padding:2px 6px}
+.stat+.stat{border-left:1px solid var(--line)}
+.stat b{font-weight:700}
+.stat span{font-size:12px}
+.combo b{color:var(--b)}
+.snd[aria-pressed=true]{border-color:var(--line)}
+.snd[aria-pressed=true] b{color:var(--a)}
+.tabs{gap:0;background:light-dark(#e3e3e8,#2c2c2e);border:0;border-radius:10px;padding:2px;margin-top:14px}
+.tabs button{border-radius:8px;min-height:36px;font-size:14px;font-weight:600;color:var(--ink)}
+.tabs button[aria-pressed=true]{background:var(--card);color:var(--ink);box-shadow:0 2px 6px rgba(0,0,0,.12)}
+.who input{border:0;background:var(--card);box-shadow:var(--shadow)}
+.tray{background:light-dark(#e5e5ea,#1c1c1e)}
+.card{border:0;border-radius:20px;box-shadow:var(--shadow)}
+.levels-h{font-size:22px;font-weight:700}
+.lv{border:0;background:var(--fill);border-radius:16px}
+.lv:hover{box-shadow:0 0 0 2px var(--a)}
+.lv small{font-size:13px}
+.bar{background:var(--line)}
+.lv .bar i{background:var(--a)}
+.opt{border-width:1.5px;border-radius:14px}
+.opt:hover:not(:disabled){border-color:var(--a)}
+.next{border-radius:14px;background:var(--a);color:light-dark(#fff,#0b1d2b)}
+.ghost{background:transparent;color:var(--a);border:1.5px solid var(--a)}
+.tag{background:color-mix(in srgb,var(--a) 12%,transparent);color:var(--a)}
+.chip[aria-pressed=true]{border-color:var(--a);background:color-mix(in srgb,var(--a) 12%,transparent)}
+.wlist{border:0;background:var(--fill)}
+.wlist summary span{color:var(--a)}
+.pop{color:var(--b)}
+.end .big{color:var(--a)}
+.fb .thanks{color:var(--soft);font-weight:600}
+.wrap{position:relative}
+.topbar{display:flex;justify-content:flex-end;margin:-4px 0 6px}
+.theme{display:flex;align-items:center;gap:2px;padding:3px;border:0;border-radius:999px;background:light-dark(#e3e3e8,#2c2c2e);cursor:pointer;font:inherit}
+.theme span{display:flex;align-items:center;gap:4px;font-size:13px;font-weight:600;padding:5px 11px;border-radius:999px;color:var(--soft);white-space:nowrap}
+.theme span.on{background:light-dark(#fff,#f2f2f7);color:#1c1c1e;box-shadow:0 1px 4px rgba(0,0,0,.18)}
+.who{justify-content:center;font-size:16px;font-weight:700;color:var(--a)}.who input{max-width:150px;text-align:center;font-weight:600}
+.subj{display:flex;justify-content:center;gap:min(6px,1.4vw);margin:2px 0 14px;flex-wrap:nowrap}
+.subj button{font:inherit;font-size:min(14px,3.7vw);font-weight:700;padding:6px min(11px,2.6vw);white-space:nowrap;border-radius:999px;border:2px solid var(--c);background:transparent;color:var(--c);cursor:pointer}
+.subj button[aria-selected=true]{background:var(--c);color:light-dark(#fff,#0d0d0d)}
+.subj button:focus-visible{outline:3px solid var(--c);outline-offset:2px}
+.lv{container-type:inline-size}
+.lv1{display:block;white-space:nowrap;letter-spacing:0;font-size:min(17px,calc((100cqw - 2px)/var(--n)))}
+.lv:has(.lv1){padding-left:8px;padding-right:8px}
+h1{margin-bottom:8px}
+.card:has(.intro){container-type:inline-size}
+.intro{margin:0 0 14px;color:var(--soft);text-align:center;white-space:nowrap;font-size:min(16px,calc(100cqw/22.5))}
+#ttl{font-weight:400;letter-spacing:0;line-height:1.15}
+#ttl .cv{font-family:"KleeT","PingFang TC",sans-serif;font-weight:600;font-size:40px;margin-right:.3em}
+#ttl .ia{font-family:"KleeT","PingFang TC",sans-serif;font-weight:600;font-size:38px}
+.theme:focus-visible{outline:3px solid var(--a);outline-offset:2px}
+@font-face{font-family:"HalfDot";src:local("Helvetica Neue"),local("Helvetica"),local("Arial"),local("Roboto"),local("Segoe UI");unicode-range:U+00B7}
+/* ===== 科目配色：底色、標題、主題卡片都帶科目色 ===== */
+:root{--bg:light-dark(color-mix(in srgb,var(--a) 9%,#f7f7f9),color-mix(in srgb,var(--a) 14%,#000));--fill:light-dark(color-mix(in srgb,var(--a) 10%,#fff),color-mix(in srgb,var(--a) 16%,#1c1c1e));--line:light-dark(color-mix(in srgb,var(--a) 22%,#e5e5ea),color-mix(in srgb,var(--a) 28%,#38383a))}
+body{background:var(--bg)}
+h1{color:var(--a)}
+.stat b{color:var(--a)}
+.tabs{background:light-dark(color-mix(in srgb,var(--a) 16%,#e9e9ee),color-mix(in srgb,var(--a) 22%,#2c2c2e))}
+.tabs button[aria-pressed=true]{color:var(--a)}
+.card{border-top:5px solid var(--a)}
+.levels-h{color:var(--a)}
+.lv b{color:light-dark(color-mix(in srgb,var(--a) 70%,#000),color-mix(in srgb,var(--a) 60%,#fff))}
+.theme{background:light-dark(color-mix(in srgb,var(--a) 16%,#e9e9ee),color-mix(in srgb,var(--a) 22%,#2c2c2e))}
+</style>
+
+<div class="wrap">
+  <div class="topbar"><button class="theme" id="theme" type="button" role="switch" aria-label="深色模式"><span data-m="light">☀ 淺色</span><span data-m="dark">☾ 深色</span></button></div>
+  <header>
+    <h1 id="ttl"><span class="cv">A'phar</span><span class="ia">練功房</span></h1>
+    <div class="subj" id="subj" role="tablist" aria-label="選擇科目"></div>
+    <div class="stats"><button class="stat snd" id="snd" aria-pressed="false" aria-label="背景音樂開關"><b id="sndi">♪</b><span id="sndt">音樂關</span></button>
+      <div class="stat"><b id="score">0</b><span>分數</span></div>
+      <div class="stat combo"><b id="combo">0</b><span>連擊</span></div>
+    </div>
+  </header>
+  <div class="tabs" role="group" aria-label="玩法">
+    <button id="t-quiz" aria-pressed="true">歷屆闖關</button>
+    <button id="t-wrong" aria-pressed="false">錯題複習</button>
+    <button id="t-rep" aria-pressed="false">學習報告</button>
+  </div>
+  <label class="who" for="stu">我是 <input id="stu" placeholder="你的名字" maxlength="20"> 藥師</label>
+  <div class="tray" id="tray" aria-label="進度"></div>
+  <div class="card" id="card"><p class="q">題庫載入中…</p></div>
+  <p class="sig">A'phar</p>
+</div>
+
+<script>
+{
+const CATS=["崩散劑","潤滑劑","黏合劑"];
+const SORT=[
+  {n:"交聯羧甲基纖維素鈉",s:"Croscarmellose sodium",c:0,e:"超級崩散劑，吸水膨脹並具燈芯作用(wicking)。"},
+  {n:"硬脂酸鎂",s:"Magnesium stearate",c:1,e:"最常用的潤滑劑，減少錠劑與模壁的摩擦；過度混合會使崩散與溶離變慢。"},
+  {n:"聚維酮",s:"PVP, Povidone",c:2,e:"濕式造粒常用黏合劑，使粉末聚集成顆粒。"},
+  {n:"交聯聚維酮",s:"Crospovidone",c:0,e:"超級崩散劑，靠毛細作用快速吸水。注意和PVP(黏合劑)別搞混。"},
+  {n:"澱粉漿",s:"Starch paste",c:2,e:"澱粉調成漿是黏合劑；乾澱粉加入則當崩散劑。"},
+  {n:"滑石粉",s:"Talc",c:1,e:"兼具潤滑與助流作用。"},
+  {n:"澱粉羥乙酸鈉",s:"Sodium starch glycolate",c:0,e:"超級崩散劑，遇水快速膨脹。"},
+  {n:"硬脂酸",s:"Stearic acid",c:1,e:"脂肪酸類潤滑劑。"},
+  {n:"羥丙甲纖維素",s:"HPMC",c:2,e:"可作黏合劑，也常用於膜衣與緩釋基質。"},
+  {n:"阿拉伯膠",s:"Acacia",c:2,e:"天然膠類黏合劑。"}
+];
+const SUBJ=[
+ {key:"yl",name:"藥理藥化隨手練",short:"藥理藥化",light:"#d9661a",dark:"#ffa463",bank:"data/yl.json",pre:"藥理藥化｜",keys:"aphar_yl_"},
+ {key:"sy",name:"生藥隨手練",short:"生藥",light:"#4c9a2a",dark:"#9be07a",bank:"data/sy.json",pre:"生藥｜",keys:"aphar_sy_"},
+ {key:"zy",name:"中藥隨手練",short:"中藥",light:"#1f6b45",dark:"#6fcf97",bank:"data/zy.json",pre:"中藥｜",keys:"aphar_zy_"},
+ {key:"yj",name:"藥劑隨手練",short:"藥劑",light:"#0b3550",dark:"#7cb8e8",bank:"../pharmaceutics/bank.json",pre:"",keys:"aphar_"},
+ {key:"bp",name:"生物藥劑隨手練",short:"生物藥劑",light:"#2a8fd4",dark:"#8ccaf5",bank:"data/bp.json",pre:"生物藥劑｜",keys:"aphar_bp_"}];
+let S=SUBJ[0];try{const k=JSON.parse(localStorage.getItem("aphar_subj"));S=SUBJ.find(x=>x.key===k)||S}catch(e){}
+const K=n=>S.keys+n;
+function paint(){const r=document.documentElement.style;r.setProperty("--a",`light-dark(${S.light},${S.dark})`);r.setProperty("--b",`light-dark(${S.light},${S.dark})`);
+ 
+ document.getElementById("subj").innerHTML=SUBJ.map(x=>`<button type="button" role="tab" data-k="${x.key}" aria-selected="${x===S}" style="--c:light-dark(${x.light},${x.dark})">${x.short}</button>`).join("");
+ document.querySelectorAll("#subj button").forEach(b=>b.onclick=()=>switchSubj(b.dataset.k))}
+const ROUND=10;
+const $=id=>document.getElementById(id);
+const esc=s=>String(s).replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
+const ls={get(k,d){try{const v=localStorage.getItem(k);return v?JSON.parse(v):d}catch(e){return d}},set(k,v){try{localStorage.setItem(k,JSON.stringify(v))}catch(e){}}};
+// 作答紀錄：每題一筆。上線後把REPORT_URL填成Google表單/Apps Script網址，就會同步送到雲端。
+// 紀錄類型 m：start開始一關、quiz/sort作答(含秒數ms)、end完成一關、quit中途離開、flag這題怪怪的、rate關卡評分
+const REPORT_URL="https://script.google.com/macros/s/AKfycbx_n9Qw4utyxNJ2COu54wXA_fpcBXH9PKNWPjnCG7eMbVNzidgLmZnffTdERiet-r7K/exec";
+let LOG=ls.get(K("log"),[]);
+let sid=null,t0=0,qT=0,live=false;
+// 每支手機一組匿名代號(沒填暱稱時用來分辨不同的人)，兩個遊戲共用
+const DEV=(()=>{let d=ls.get("aphar_dev","");if(!/^[a-z0-9]{4}$/.test(d)){d=Math.random().toString(36).slice(2,6).padEnd(4,"0");ls.set("aphar_dev",d)}return d})();
+function record(r){
+  r.stu=$("stu").value.trim()||("未命名-"+DEV);r.t=new Date().toISOString();r.sid=sid;
+  LOG.push(r);if(LOG.length>5000)LOG=LOG.slice(-5000);ls.set(K("log"),LOG);
+  if(REPORT_URL){const body=JSON.stringify(Object.assign({},r,{c:S.pre+r.c}));try{if(!(navigator.sendBeacon&&navigator.sendBeacon(REPORT_URL,body)))fetch(REPORT_URL,{method:"POST",mode:"no-cors",body})}catch(e){}}
+}
+function begin(c){quit();sid=Date.now().toString(36)+Math.random().toString(36).slice(2,6);t0=Date.now();live=true;record({m:"start",c})}
+function quit(){if(live&&queue.length){record({m:"quit",c:chap||"分類點選",at:i+1,of:queue.length,dur:Math.round((Date.now()-t0)/1000)})}live=false}
+addEventListener("pagehide",quit);
+// 聲音：背景音樂與答題音效，預設關閉，由學生自己打開
+let AC=null,soundOn=ls.get("aphar_sound",false),bgTimer=null,master=null;
+function ac(){if(!AC){const C=window.AudioContext||window.webkitAudioContext;if(!C)return null;AC=new C();master=AC.createGain();master.gain.value=0.5;master.connect(AC.destination)}if(AC.state==="suspended")AC.resume();return AC}
+function tone(f,t,d,v,type){const a=ac();if(!a)return;const o=a.createOscillator(),g=a.createGain();o.type=type||"sine";o.frequency.value=f;g.gain.setValueAtTime(0,t);g.gain.linearRampToValueAtTime(v,t+0.02);g.gain.exponentialRampToValueAtTime(0.0001,t+d);o.connect(g);g.connect(master);o.start(t);o.stop(t+d+0.05)}
+const MEL=[261.63,392.0,523.25,659.26,220.0,329.63,440.0,523.25,174.61,261.63,349.23,440.0,196.0,293.66,392.0,493.88];const BASS=[65.41,55.0,43.65,49.0];
+function bgStart(){const a=ac();if(!a||bgTimer)return;let step=0;const beat=0.48;
+  const tick=()=>{const t=a.currentTime+0.05;for(let k=0;k<4;k++){const n=step+k;tone(MEL[n%MEL.length],t+k*beat,beat*0.9,0.04,"sine");if(n%4===0)tone(BASS[(n/4|0)%BASS.length],t+k*beat,beat*3.6,0.03,"sine")}step+=4};
+  tick();bgTimer=setInterval(tick,beat*4*1000)}
+function bgStop(){clearInterval(bgTimer);bgTimer=null}
+function sfx(good){if(!soundOn)return;const a=ac();if(!a)return;const t=a.currentTime;if(good){tone(784,t,0.15,0.12,"triangle");tone(1175,t+0.09,0.22,0.12,"triangle")}else{tone(220,t,0.25,0.1,"sawtooth");tone(196,t+0.12,0.3,0.08,"sawtooth")}}
+function setSound(on){soundOn=on;ls.set("aphar_sound",on);$("snd").setAttribute("aria-pressed",on);$("sndt").textContent=on?"音樂開":"音樂關";if(on)bgStart();else bgStop()}
+$("snd").onclick=()=>setSound(!soundOn);
+$("snd").setAttribute("aria-pressed",soundOn);$("sndt").textContent=soundOn?"音樂開":"音樂關";
+addEventListener("pointerdown",()=>{if(soundOn&&!bgTimer)bgStart()},{once:true});
+document.addEventListener("visibilitychange",()=>{if(document.hidden)bgStop();else if(soundOn)bgStart()});
+let BANK=[],CH=[];
+let view="levels",chap=null,queue=[],i=0,res=[],picks=[],notes=[],score=0,combo=0,answered=false,sortQ=[];
+const shuffle=a=>{a=a.slice();for(let k=a.length-1;k>0;k--){const j=Math.random()*(k+1)|0;[a[k],a[j]]=[a[j],a[k]]}return a};
+function tabs(t){["quiz","wrong","rep"].forEach(k=>$("t-"+k).setAttribute("aria-pressed",k===t))}
+function tray(n){
+  $("tray").hidden=!n;
+  $("tray").innerHTML=Array.from({length:n||0},(_,k)=>`<button type="button" class="cap ${res[k]===true?"ok":res[k]===false?"no":""} ${k===i?"now":""}" data-k="${k}" aria-label="第${k+1}題${res[k]===true?"，答對":res[k]===false?"，答錯":"，未作答"}"${k===i?' aria-current="true"':""}><b>${k+1}</b></button>`).join("");
+  $("tray").querySelectorAll(".cap").forEach(b=>b.onclick=()=>{const k=+b.dataset.k;if(k===i||i>=queue.length&&!(view==="quiz"||view==="sort"))return;i=k;show()});
+  $("score").textContent=score;$("combo").textContent=combo;
+}
+function stat(ch){const L=LOG.filter(r=>r.m==="quiz"&&r.c===ch);const ok=L.filter(r=>r.ok).length;return{n:L.length,p:L.length?Math.round(ok/L.length*100):0}}
+function levels(){
+  quit();view="levels";tabs("quiz");tray(0);
+  $("card").innerHTML=`<p class="pre intro">每關隨機歷屆試題，錯題自動存進「錯題複習」</p><div class="levels">${CH.map(c=>{const s=stat(c.name);return`<button class="lv" data-c="${esc(c.name)}"><b>${lvName(c.name)}</b><small>${c.n}題${s.n?`，正確率${s.p}%`:""}</small>${meLine(c.name)}<div class="bar"><i style="width:${s.p}%"></i></div></button>`}).join("")}</div>`;
+  $("card").querySelectorAll(".lv").forEach(b=>b.onclick=()=>startChap(b.dataset.c));
+}
+// 單元框內名稱：糖漿劑、酏劑一行，醑劑、酊劑一行，字小一點
+// 年度顯示：「114-2」→「114年第2次」
+const yearLabel=x=>{const m=/^(\d+)-(\d)$/.exec(x);return m?`${m[1]}年第${m[2]}次`:x};
+// 單元框：最佳成績與自評熟悉度(存在這台裝置)
+let BEST=ls.get(K("best"),{}),FAM=ls.get(K("fam"),{});
+const FAMT=["","還不熟","大概懂","很有把握"];
+function meLine(c){const b=BEST[c],f=FAM[c];if(!b&&!f)return"";return`<span class="me">${b?`最佳 ${b.ok}/${b.n}`:""}${b&&f?"・":""}${f?`<em class="f${f}">${FAMT[f]}</em>`:""}</span>`}
+// 分享成績：產生一張限動尺寸圖片，手機支援就直接分享，不支援就下載
+async function shareCard(unit,ok,total,pts){
+  const W=1080,H=1920,c=document.createElement("canvas");c.width=W;c.height=H;const x=c.getContext("2d");
+  const F='-apple-system,BlinkMacSystemFont,"PingFang TC","Noto Sans TC",sans-serif';
+  x.fillStyle="#f2f2f7";x.fillRect(0,0,W,H);
+  const r=(X,Y,w,h,rad)=>{x.beginPath();x.roundRect(X,Y,w,h,rad);};
+  x.fillStyle="#fff";r(90,360,900,1080,64);x.fill();
+  x.textAlign="center";x.fillStyle="#1c1c1e";x.font=`800 96px ${F}`;x.fillText("A'phar 練功房",W/2,250);
+  x.fillStyle="#8e8e93";x.font=`600 52px ${F}`;x.fillText(`${S.short}｜${unit}`,W/2,500);
+  x.fillStyle=S.light;x.font=`900 300px ${F}`;x.fillText(`${ok}/${total}`,W/2,850);
+  x.fillStyle="#1c1c1e";x.font=`700 64px ${F}`;x.fillText(`總分 ${pts} 分`,W/2,990);
+  // 答對答錯膠囊
+  const n=Math.min(total,10),cw=64,gap=14,sx=W/2-(n*cw+(n-1)*gap)/2;
+  for(let k=0;k<n;k++){x.fillStyle=res[k]===true?"#34c759":res[k]===false?"#ff3b30":"#e5e5ea";r(sx+k*(cw+gap),1110,cw,64,32);x.fill();}
+  x.fillStyle="#8e8e93";x.font=`600 44px ${F}`;x.fillText(ok/total>=0.8?"這個單元很穩，繼續保持！":ok/total>=0.5?"再複習一下錯題就更穩了！":"一題一題練，下次會更好！",W/2,1310);
+  x.fillStyle="#3a3a3c";x.font=`600 44px ${F}`;x.fillText(`一起來練${S.short}歷屆題`,W/2,1640);
+  x.fillStyle="#8e8e93";x.font=`500 30px ${F}`;x.fillText("A'phar 練功房",W/2,1710,980);
+  const blob=await new Promise(ok=>c.toBlob(ok,"image/png"));const file=new File([blob],S.short+"練功房成績.png",{type:"image/png"});
+  try{if(navigator.canShare&&navigator.canShare({files:[file]})){await navigator.share({files:[file],title:"A'phar 練功房"});return}}catch(e){if(e&&e.name==="AbortError")return}
+  const a=document.createElement("a");a.href=URL.createObjectURL(blob);a.download=file.name;document.body.appendChild(a);a.click();a.remove();setTimeout(()=>URL.revokeObjectURL(a.href),4000);
+}
+const emLen=t=>[...t].reduce((a,c)=>a+(c==="·"?0.35:/[\u2E80-\u9FFF]/.test(c)?1:0.55),0);
+const LV2={"芳香化濕·祛風濕·消食·瀉下·潤下·活血祛瘀":["芳香化濕·祛風濕·消食","瀉下·潤下·活血祛瘀"],"多劑量給藥·積蓄比·波動率·平均血中濃度":["多劑量給藥·積蓄比","波動率·平均血中濃度"]};
+function lvName(n){n=n.replace(/、/g,"·");if(LV2[n])return LV2[n].map(t=>`<span class="lv2">${esc(t)}</span>`).join("");return n.includes("·")?`<span class="lv1" style="--n:${emLen(n).toFixed(2)}">${esc(n)}</span>`:esc(n)}
+function startChap(c){chap=c;queue=shuffle(BANK.filter(q=>q.c===c)).slice(0,ROUND);i=0;res=[];picks=[];notes=[];score=0;combo=0;view="quiz";begin(c);show()}
+// 公式指數上標：Cp=80e-2.5t → e 的右上角顯示 -2.5t
+const fx=t=>esc(t).replace(/([0-9A-Z=(\s＋+－\-·×])e([-−－](?:\d+(?:\.\d+)?)?\s?[a-zA-Z]{1,2}(?:\d)?)/g,"$1e<sup>$2</sup>");
+function show(){
+  answered=false;tray(queue.length);const c=$("card");
+  if(i>=queue.length){
+    const n=res.filter(x=>x).length;
+    if(live){record({m:"end",c:chap||"分類點選",n:queue.length,ok:n,score,dur:Math.round((Date.now()-t0)/1000)});live=false;if(view==="quiz"&&chap&&chap!==RV){const b=BEST[chap];if(!b||n/queue.length>b.ok/b.n){BEST[chap]={ok:n,n:queue.length};ls.set(K("best"),BEST)}}}
+    c.innerHTML=`<div class="end"><p class="qn" style="justify-content:center">${esc(chap||"分類點選")}，本關結束</p><div class="big">${n}/${queue.length}</div><p class="q">總分${score}分</p><div class="rate" id="rate"><p class="qn" style="justify-content:center">${chap===RV?"這些錯題你有多熟？":"這個單元你有多熟？"}</p><div class="chips self">${["還不熟","大概懂","很有把握"].map((t,k)=>`<button class="chip" data-s="${k+1}" aria-pressed="false">${t}</button>`).join("")}</div><textarea id="rtxt" placeholder="這關最想記住的一個重點是？(選填)" maxlength="200"></textarea><button class="next ghost" id="rsend">記下來</button></div><button class="next ghost" id="share">分享成績</button><button class="next" id="again">再玩一次</button>${view==="quiz"&&chap!==RV&&WRONG_IDS().length?`<button class="next ghost" id="towrong">去錯題複習(${WRONG_IDS().length}題)</button>`:""}<button class="next ghost" id="back">回主題列表</button></div>`;
+    let star=0;c.querySelectorAll(".self .chip").forEach(b=>b.onclick=()=>{star=+b.dataset.s;c.querySelectorAll(".self .chip").forEach(x=>x.setAttribute("aria-pressed",x===b))});
+    $("rsend").onclick=()=>{if(!star){$("rsend").textContent="請先選一個熟悉程度";return}record({m:"rate",c:chap||"分類點選",star,txt:$("rtxt").value.trim()});if(chap&&chap!==RV){FAM[chap]=star;ls.set(K("fam"),FAM)}$("rate").innerHTML=`<p class="thanks" style="text-align:center">${["已記下，這個單元再多練幾次就會熟！","已記下，再複習一下錯題就更穩了！","已記下，很有把握，繼續保持！"][star-1]}</p>`};
+    $("again").onclick=()=>view==="sort"?startSort():chap===RV?startReview():startChap(chap);$("back").onclick=()=>view==="sort"?startSort():chap===RV?wrongPage():levels();
+    if($("towrong"))$("towrong").onclick=wrongPage;
+    $("share").onclick=()=>shareCard(chap===RV?"錯題複習":chap,n,queue.length,score);
+    if(chap===RV){$("again").textContent=WRONG_IDS().length?"再複習一次":"錯題都複習完了";$("again").disabled=!WRONG_IDS().length;$("back").textContent="回錯題複習"}return;
+  }
+  const q=queue[i];
+  if(view==="quiz"){
+    c.innerHTML=`<div class="qn"><span>${esc(chap)}，第${i+1}題，共${queue.length}題</span><span class="tag">${esc(yearLabel(q.x))}</span></div>${(q.ctx||[]).map(t=>`<p class="pre ctx">${fx(t)}</p>`).join("")}<p class="q">${fx(q.q)}</p>${q.p.map(t=>`<p class="pre">${fx(t)}</p>`).join("")}${q.img&&q.img.length?`<div class="qimgs">${q.img.map(u=>`<img src="${esc(u)}" alt="題目附圖">`).join("")}</div>`:""}<div class="opts">${q.o.map((t,k)=>`<button class="opt" data-k="${k}"><i>(${"ABCD"[k]})</i><span>${q.oi&&q.oi[k]?`<img class="oimg" src="${esc(q.oi[k])}" alt="選項${"ABCD"[k]}圖">`:fx(t)}</span></button>`).join("")}</div><button class="flag" id="flag">這題怪怪的？我要回報</button><div id="flagbox"></div><div id="fbx"></div>`;
+    $("flag").onclick=()=>flagQ(q);
+  }else{
+    c.innerHTML=`<div class="qn"><span>第${i+1}個，共${queue.length}個，它屬於哪一類？</span></div><p class="item">${esc(q.n)}</p><p class="sub">${esc(q.s)}</p><div class="opts three">${CATS.map((t,k)=>`<button class="opt" data-k="${k}">${t}</button>`).join("")}</div><div id="fbx"></div>`;
+  }
+  c.querySelectorAll(".opt").forEach(b=>b.onclick=()=>pick(+b.dataset.k));
+  qT=Date.now();
+  if(picks[i]!==undefined)showAnswer(picks[i],notes[i]||"",true);
+}
+const WHY=["答案好像有錯","題目看不懂","選項有問題","解析不清楚","其他"];
+function flagQ(q){
+  const box=$("flagbox");if(box.innerHTML){box.innerHTML="";return}
+  let why=null;
+  box.innerHTML=`<div class="flagbox"><div class="chips">${WHY.map(w=>`<button class="chip" aria-pressed="false">${w}</button>`).join("")}</div><textarea id="ftxt" placeholder="補充說明(選填)" maxlength="300"></textarea><button class="next ghost" id="fsend">送出回報</button></div>`;
+  box.querySelectorAll(".chip").forEach(b=>b.onclick=()=>{why=b.textContent;box.querySelectorAll(".chip").forEach(x=>x.setAttribute("aria-pressed",x===b))});
+  $("fsend").onclick=()=>{if(!why){$("fsend").textContent="請先選一個原因";return}record({m:"flag",c:chap,id:q.id,x:q.x,why,txt:$("ftxt").value.trim()});$("flag").hidden=true;box.innerHTML=`<p class="thanks">已回報，老師會每週檢查，謝謝你！</p>`};
+}
+function pick(k){
+  if(answered)return;answered=true;
+  const q=queue[i],right=view==="quiz"?q.a:q.c,good=k===right;
+  $("card").querySelectorAll(".opt").forEach((b,j)=>{b.disabled=true;if(j===right)b.classList.add("ok");else if(j===k)b.classList.add("no")});
+  const retry=res[i]!==undefined;res[i]=good;
+  const ms=Date.now()-qT;sfx(good);
+  if(view==="quiz")record({m:"quiz",c:chap,id:q.id,x:q.x,ok:good,pick:"ABCD"[k],ms,n:i+1});else record({m:"sort",c:"分類點選",id:q.n,ok:good,pick:CATS[k],ms,n:i+1});
+  if(good){combo++;const g=10+(combo-1)*5;score+=g;const p=document.createElement("div");p.className="pop";p.textContent="+"+g;$("card").appendChild(p)}
+  else{combo=0}
+  let wnote="";if(view==="quiz")wnote=markWrong(q.id,good);
+  picks[i]=k;notes[i]=wnote;showAnswer(k,wnote,false);
+}
+function showAnswer(k,wnote,again){
+  answered=true;
+  const q=queue[i],right=view==="quiz"?q.a:q.c,good=k===right;
+  if(again)$("card").querySelectorAll(".opt").forEach((b,j)=>{b.disabled=true;if(j===right)b.classList.add("ok");else if(j===k)b.classList.add("no")});
+  const left=Array.from({length:queue.length},(_,j)=>j).filter(j=>res[j]===undefined&&j!==i);
+  const nextTo=i+1<queue.length?i+1:(left.length?left[0]:queue.length);
+  const nxt=i+1<queue.length?"下一題":(left.length?`還有${left.length}題沒寫，前往第${left[0]+1}題`:"看結果");
+  const ans=view==="quiz"?`正確答案(${"ABCD"[right]})`:`正確答案：${CATS[right]}`;
+  const exp=view==="quiz"?(q.e.length?q.e.map(t=>`<p>${fx(t)}</p>`).join(""):""):`<p>${esc(q.e)}</p>`;
+  $("fbx").innerHTML=`<div class="fb ${good?"ok":"no"}"><strong>${good?(!again&&combo>1?`答對了！${combo}連擊`:"答對了！"):"答錯了"}</strong>${ans}。${exp}${wnote?`<p class="thanks" style="margin-top:6px">${wnote}</p>`:""}</div><button class="next" id="nx">${nxt}</button>`;
+  tray(queue.length);
+  $("nx").onclick=()=>{i=nextTo;show()};if(!again)$("nx").focus();
+}
+// ---------- 錯題複習：答錯的題目存在這台裝置，連續答對 NEED 次才移除 ----------
+const RV="錯題複習";
+let WRONG=ls.get(K("wrong"),{}),NEED=ls.get(K("wrong_need"),2);
+const WRONG_IDS=()=>Object.keys(WRONG).filter(id=>BANK.some(b=>b.id===id));
+function markWrong(id,good){
+  if(!good){WRONG[id]=0;ls.set(K("wrong"),WRONG);return chap===RV?`答錯了，連續答對次數重新計算(0/${NEED})`:"已存進錯題複習";}
+  if(!(id in WRONG))return"";
+  WRONG[id]++;let t;
+  if(WRONG[id]>=NEED){delete WRONG[id];t="這題已連續答對"+NEED+"次，從錯題複習移除";}
+  else t=`這題已連續答對${WRONG[id]}/${NEED}次`;
+  ls.set(K("wrong"),WRONG);return t;
+}
+function wrongPage(){
+  quit();view="wrong";tabs("wrong");tray(0);
+  const ids=WRONG_IDS();
+  const rows=ids.map(id=>{const q=BANK.find(b=>b.id===id);return`<li>${esc(q.q)} <span style="color:var(--soft)">(${esc(q.c)}，已連續答對${WRONG[id]}/${NEED}次)</span></li>`}).join("");
+  $("card").innerHTML=`<h2>錯題複習</h2><p class="pre" style="margin:0 0 12px;color:var(--soft)">闖關答錯的題目會存在這裡。連續答對幾次後，就會從錯題複習移除；中間又答錯，次數重新計算。</p>
+  <p class="qn" style="margin:0 0 6px">連續答對幾次後移除</p><div class="chips" id="need">${[1,2,3].map(k=>`<button class="chip" data-k="${k}" aria-pressed="${k===NEED}">${k}次${k===2?"(建議)":""}</button>`).join("")}</div>
+  <div class="kpis" style="margin-top:14px"><div class="stat"><b>${ids.length}</b><span>待複習題數</span></div><div class="stat"><b>${Math.min(ROUND,ids.length)}</b><span>這次複習題數</span></div><div class="stat"><b>${NEED}次</b><span>移除條件</span></div></div>
+  ${ids.length?`<button class="next" id="rvgo">開始複習</button><details class="wlist"><summary>待複習的題目(${ids.length}題)<span>點開查看</span></summary><ol class="miss">${rows}</ol></details>`:`<p class="pre">目前沒有錯題，先去「歷屆闖關」玩一關吧！</p>`}`;
+  $("need").querySelectorAll(".chip").forEach(b=>b.onclick=()=>{NEED=+b.dataset.k;ls.set(K("wrong_need"),NEED);for(const id in WRONG)if(WRONG[id]>=NEED)delete WRONG[id];ls.set(K("wrong"),WRONG);wrongPage()});
+  if(ids.length)$("rvgo").onclick=startReview;
+}
+function startReview(){const ids=WRONG_IDS();if(!ids.length){wrongPage();return}chap=RV;queue=shuffle(BANK.filter(q=>ids.includes(q.id))).slice(0,ROUND);i=0;res=[];picks=[];notes=[];score=0;combo=0;view="quiz";tabs("wrong");begin(RV);show()}
+function startSort(){view="sort";tabs("sort");chap=null;queue=shuffle(SORT);i=0;res=[];picks=[];notes=[];score=0;combo=0;begin("分類點選");show()}
+function report(){
+  quit();view="rep";tabs("rep");tray(0);
+  const Q=LOG.filter(r=>r.m==="quiz"),ok=Q.filter(r=>r.ok).length,stus=new Set(LOG.map(r=>r.stu));
+  const by={};Q.forEach(r=>{(by[r.c]=by[r.c]||{n:0,ok:0});by[r.c].n++;if(r.ok)by[r.c].ok++});
+  const miss={};Q.forEach(r=>{if(!r.ok)miss[r.id]=(miss[r.id]||0)+1});
+  const top=Object.entries(miss).sort((a,b)=>b[1]-a[1]).slice(0,10).map(([id,n])=>{const q=BANK.find(b=>b.id===id);return q?`<li>${esc(q.q)} <span style="color:var(--soft)">(${esc(q.x)}，錯${n}次)</span></li>`:""}).join("");
+  const rows=Object.entries(by).sort((a,b)=>a[1].ok/a[1].n-b[1].ok/b[1].n).map(([c,v])=>{const p=Math.round(v.ok/v.n*100);return`<div class="row"><span>${esc(c)}</span><div class="bar"><i style="width:${p}%;background:${p<60?"var(--no)":"var(--ok)"}"></i></div><span>${p}%，${v.n}題</span></div>`}).join("");
+  const sec=Q.filter(r=>r.ms).map(r=>r.ms);const avgS=sec.length?Math.round(sec.reduce((a,b)=>a+b,0)/sec.length/1000):0;
+  const st=LOG.filter(r=>r.m==="start").length,en=LOG.filter(r=>r.m==="end").length;
+  const fl={};LOG.filter(r=>r.m==="flag").forEach(r=>{(fl[r.id]=fl[r.id]||[]).push(r.why)});
+  const flags=Object.entries(fl).sort((a,b)=>b[1].length-a[1].length).map(([id,w])=>{const q=BANK.find(b=>b.id===id);return q?`<li>${esc(q.q)} <span style="color:var(--soft)">(${esc(q.x)}，回報${w.length}次：${esc([...new Set(w)].join("、"))})</span></li>`:""}).join("");
+  $("card").innerHTML=`<h2>學習報告</h2><p class="pre" style="margin:0 0 12px;font-size:13px;color:var(--soft)">紀錄存在這支手機的瀏覽器裡；換手機、換瀏覽器或清除瀏覽器資料，紀錄就會消失。</p><div class="kpis"><div class="stat"><b>${avgS}秒</b><span>每題平均</span></div><div class="stat"><b>${st?Math.round(en/st*100):0}%</b><span>闖關完成率</span></div><div class="stat"><b>${Object.keys(fl).length}</b><span>被回報題數</span></div></div><div class="kpis"><div class="stat"><b>${Q.length}</b><span>作答題數</span></div><div class="stat"><b>${Q.length?Math.round(ok/Q.length*100):0}%</b><span>正確率</span></div><div class="stat"><b>${stus.size}</b><span>作答者</span></div></div>${Q.length?`<h2>各主題正確率(低到高)</h2><div class="rows">${rows}</div><h2 style="margin-top:18px">最常答錯的題目</h2><ol class="miss">${top||"<li>目前沒有答錯紀錄</li>"}</ol><h2 style="margin-top:18px">學生回報「怪怪的」題目</h2><ol class="miss">${flags||"<li>目前沒有回報</li>"}</ol>`:`<p class="pre">還沒有作答紀錄，先去闖一關，報告就會出現。</p>`}<button class="next ghost" id="clr">清除這台裝置的紀錄</button>`;
+  $("clr").onclick=e=>{if(e.target.dataset.sure){LOG=[];ls.set(K("log"),LOG);report()}else{e.target.dataset.sure=1;e.target.textContent="再按一次確認清除"}};
+}
+$("t-quiz").onclick=levels;$("t-wrong").onclick=wrongPage;$("t-rep").onclick=report;
+$("stu").value=ls.get("aphar_stu","");$("stu").onchange=()=>ls.set("aphar_stu",$("stu").value.trim());
+function boot(d){
+  fetch(S.bank).then(r=>r.json()).then(b=>{
+    BANK=b;const m={};b.forEach(q=>m[q.c]=(m[q.c]||0)+1);CH=Object.keys(m).map(name=>({name,n:m[name]}));
+    if(d&&d.view==="quiz"&&d.queue){({view,chap,queue,i,res,score,combo}=d);tabs("quiz");show()}
+    else if(d&&d.view==="sort"&&d.queue){({view,queue,i,res,score,combo}=d);tabs("sort");show()}
+    else if(d&&d.view==="rep")report();else levels();
+  }).catch(()=>{$("card").innerHTML=`<p class="q">題庫載入失敗，請重新整理。</p>`});
+}
+function switchSubj(k){const n=SUBJ.find(x=>x.key===k);if(!n||n===S)return;quit();S=n;try{localStorage.setItem("aphar_subj",JSON.stringify(k))}catch(e){}
+ LOG=ls.get(K("log"),[]);BEST=ls.get(K("best"),{});FAM=ls.get(K("fam"),{});WRONG=ls.get(K("wrong"),{});NEED=ls.get(K("wrong_need"),2);
+ view="levels";chap=null;queue=[];i=0;paint();tabs("quiz");boot({});scrollTo({top:0})}
+paint();
+boot({});
+}
+</script>
+
+<script>
+{const KEY="aphar_theme",root=document.documentElement,btn=document.getElementById("theme"),mq=matchMedia("(prefers-color-scheme: dark)");
+let t=null;try{const v=localStorage.getItem(KEY);if(v==="dark"||v==="light")t=v}catch(e){}
+const cur=()=>t||(mq.matches?"dark":"light");
+const apply=()=>{if(t)root.setAttribute("data-theme",t);else root.removeAttribute("data-theme");const d=cur()==="dark";btn.querySelectorAll("span").forEach(x=>x.classList.toggle("on",x.dataset.m===(d?"dark":"light")));btn.setAttribute("aria-checked",d)};
+apply();mq.addEventListener?.("change",apply);
+btn.onclick=()=>{t=cur()==="dark"?"light":"dark";try{localStorage.setItem(KEY,t)}catch(e){}apply()};}
+</script>
+</body></html>
