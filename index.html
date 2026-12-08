@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <title>A'phar｜接藥小遊戲</title>
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
-<meta name="description" content="A'phar 藥理接藥小遊戲：10 個單元、100 題，移動藥籃接住正確的藥物，滿分 100 才能解鎖下一單元。">
+<meta name="description" content="A'phar 藥理接藥小遊戲：10 個單元、100 題，移動藥籃接住正確的藥物，答對 8 成(80 分)就能解鎖下一單元。">
 <meta property="og:type" content="website">
 <meta property="og:site_name" content="A'phar">
 <meta property="og:title" content="A'phar｜接藥小遊戲">
@@ -257,7 +257,7 @@ body {
         <div class="s-body center">
           <h1>接藥小遊戲</h1>
           <p>上方出題，藥物會從天上掉下來。移動藥籃，接住<strong>符合題目</strong>的那一顆。</p>
-          <p>每題只能接一顆，接對得 10 分。一個單元 10 題，<strong>拿滿 100 分</strong>才能解鎖下一單元。</p>
+          <p>每題只能接一顆，接對得 10 分。一個單元 10 題，<strong>答對 8 題(80 分)</strong>就能解鎖下一單元。</p>
           <label class="name-field" for="nameInput">幫你的藥籃取個名字
             <input id="nameInput" maxlength="8" placeholder="例如：小明" autocomplete="off">
           </label>
@@ -658,7 +658,9 @@ addEventListener("pagehide", quitUnit);
 // ---------- 進度（每個單元的最高分） ----------
 let BEST = load("drugCatchBest");
 if (!Array.isArray(BEST) || BEST.length !== UNITS.length) BEST = UNITS.map(() => null);
-const unlocked = i => i === 0 || BEST[i - 1] === 100;
+// 過關門檻：答對 8 成(80 分)就算過關、解鎖下一單元
+const PASS = 80;
+const unlocked = i => i === 0 || BEST[i - 1] >= PASS;
 
 // ---------- 遊戲狀態 ----------
 let S = null;
@@ -804,7 +806,7 @@ function nextQuestion() {
 // ---------- 單元結算 ----------
 function endUnit() {
   S.mode = "end"; updateCtl();
-  const u = S.unit, passed = S.score === 100;
+  const u = S.unit, passed = S.score >= PASS;
   if (live) { record({ m: "end", u: u + 1, c: "接藥｜" + UNITS[u].name, n: S.order.length, ok: S.log.filter(l => l.right).length, score: S.score, pass: passed, dur: Math.round((Date.now() - t0) / 1000) }); live = false; }
   if (BEST[u] === null || S.score > BEST[u]) { BEST[u] = S.score; store("drugCatchBest", BEST); }
   const last = u === UNITS.length - 1;
@@ -813,15 +815,15 @@ function endUnit() {
   $("endScore").innerHTML = `${S.score}<small> / 100</small>`;
   const wrongN = S.log.filter(l => !l.right).length;
   $("endNote").textContent = passed
-    ? (last ? "10 個單元全部拿滿分，恭喜！" : `已解鎖單元 ${u + 2}：${UNITS[u + 1].name}`)
-    : `錯了 ${wrongN} 題。先看下面的錯題檢討，再重新挑戰；題目順序會重新洗牌。`;
+    ? (last ? "10 個單元全部過關，恭喜！" : `已解鎖單元 ${u + 2}：${UNITS[u + 1].name}`)
+    : `錯了 ${wrongN} 題，答對 8 題就能過關。先看下面的錯題檢討，再重新挑戰；題目順序會重新洗牌。`;
   const btns = [];
   if (passed && !last) btns.push(`<button class="btn" data-act="next">下一單元</button>`);
   if (!passed) btns.push(`<button class="btn" data-act="retry">重新挑戰</button>`);
   btns.push(`<button class="btn ghost" data-act="units">單元列表</button>`);
   $("endBtns").innerHTML = btns.join("");
-  // 沒過關：錯題排前面並附說明；過關：全部列出
-  const rows = passed ? S.log : [...S.log.filter(l => !l.right), ...S.log.filter(l => l.right)];
+  // 錯題排前面並附說明(過關但有錯題時也一樣)
+  const rows = [...S.log.filter(l => !l.right), ...S.log.filter(l => l.right)];
   $("review").innerHTML = rows.map(l => l.right
     ? `<li><span class="mark ok">✓</span><span>${l.q}<br><span class="drug">${l.a}</span></span></li>`
     : `<li><span class="mark ng">✗</span><span>${l.q}<br>${l.picked
@@ -845,17 +847,17 @@ function openUnits() {
   hideAll();
   if (S) { S.mode = "idle"; S.items = []; S.queue = []; }
   updateCtl();
-  const passedN = BEST.filter(b => b === 100).length;
+  const passedN = BEST.filter(b => b >= PASS).length;
   $("progress").innerHTML = `<span>已通過 <b>${passedN}</b> / ${UNITS.length} 個單元</span><button class="rep-btn" type="button" id="btnReport">學習報告</button>`;
   $("btnReport").onclick = openReport;
   // 預設選取：第一個已解鎖但還沒通過的單元
   if (SEL === null || !unlocked(SEL)) {
-    SEL = UNITS.findIndex((_, i) => unlocked(i) && BEST[i] !== 100);
+    SEL = UNITS.findIndex((_, i) => unlocked(i) && !(BEST[i] >= PASS));
     if (SEL < 0) SEL = 0;
   }
   $("unitList").innerHTML = UNITS.map((u, i) => {
-    const open = unlocked(i), passed = BEST[i] === 100;
-    const st = passed ? "通過 100 分" : !open ? "未解鎖" : BEST[i] === null ? "尚未挑戰" : `最高 ${BEST[i]} 分`;
+    const open = unlocked(i), passed = BEST[i] >= PASS;
+    const st = passed ? `通過 ${BEST[i]} 分` : !open ? "未解鎖" : BEST[i] === null ? "尚未挑戰" : `最高 ${BEST[i]} 分`;
     return `<button class="unit${passed ? " passed" : ""}" data-i="${i}" aria-pressed="${i === SEL}" ${open ? "" : "disabled"}>
       <span class="no">${passed ? "✓" : i + 1}</span><span class="nm">${u.name}</span><span class="st">${st}</span></button>`;
   }).join("") +
@@ -888,11 +890,11 @@ function openReport() {
     const [wp, wn] = Object.entries(m.picks).sort((a, b) => b[1] - a[1])[0];
     return `<li>${esc(q.q)}<br><span class="sub">單元${q.u}，答案 <span class="drug">${esc(q.a)}</span>，錯${m.n}次；最常${wp === "沒接到" ? "沒接到" : `誤接 <span class="drug">${esc(wp)}</span>`}(${wn}次)</span></li>`;
   }).join("");
-  const units = BEST.map((b, i) => b === 100 ? i : -1).filter(i => i >= 0).length;
+  const units = BEST.map((b, i) => b >= PASS ? i : -1).filter(i => i >= 0).length;
   $("repBody").innerHTML = `<h2>學習報告</h2>
     <p class="hint">統計這台裝置上的作答紀錄。</p>
     <div class="kpis"><div class="kpi"><b>${stus.size}</b><span>作答者</span></div><div class="kpi"><b>${Q.length}</b><span>作答題數</span></div><div class="kpi"><b>${Q.length ? Math.round(ok / Q.length * 100) : 0}%</b><span>正確率</span></div></div>
-    <div class="kpis"><div class="kpi"><b>${avgS}秒</b><span>每題平均</span></div><div class="kpi"><b>${st ? Math.round(en.length / st * 100) : 0}%</b><span>單元完成率</span></div><div class="kpi"><b>${en.length ? Math.round(pass / en.length * 100) : 0}%</b><span>滿分過關率</span></div></div>
+    <div class="kpis"><div class="kpi"><b>${avgS}秒</b><span>每題平均</span></div><div class="kpi"><b>${st ? Math.round(en.length / st * 100) : 0}%</b><span>單元完成率</span></div><div class="kpi"><b>${en.length ? Math.round(pass / en.length * 100) : 0}%</b><span>過關率</span></div></div>
     <div class="kpis"><div class="kpi"><b>${st}</b><span>開始單元次數</span></div><div class="kpi"><b>${Q.length ? Math.round(miss0 / Q.length * 100) : 0}%</b><span>沒接到比例</span></div><div class="kpi"><b>${units}/${UNITS.length}</b><span>已通過單元</span></div></div>
     ${Q.length ? `<h3>各單元正確率(低到高)</h3><div style="display:flex;flex-direction:column;gap:6px">${rows}</div>
     <h3>最常答錯的題目</h3><ol class="miss">${top || "<li>目前沒有答錯紀錄</li>"}</ol>` : `<p class="hint">還沒有作答紀錄，先去玩一個單元，報告就會出現。</p>`}`;
