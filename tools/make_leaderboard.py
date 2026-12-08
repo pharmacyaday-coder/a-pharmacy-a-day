@@ -1,6 +1,6 @@
 # 接藥小遊戲「本週排行」產生器
 # 用法：python3 -I tools/make_leaderboard.py <從 Google 雲端下載的「藥劑闖關學生紀錄」CSV> <輸出 leaderboard.json>
-# 排序：本週過關單元數(單元分數 70 分以上，同一單元只算一次) → 同分再比本週答對題數
+# 排序：本週過關單元數(單元分數 70 分以上，同一單元只算一次；挑戰模式不算單元) → 同分再比本週答對題數
 # 本週＝台灣時間週一 00:00 起；沒填暱稱(未命名-xxxx)與老師帳號 aphar 不列入
 import csv, json, sys, datetime
 
@@ -25,7 +25,7 @@ for r in rows[1:]:
     t = r[I["類型"]]
     if t == "完成":
         try:
-            if int(r[I["分數"]] or 0) >= 70: s["units"].add(r[I["主題"]])
+            if int(r[I["分數"]] or 0) >= 70 and "挑戰模式" not in r[I["主題"]]: s["units"].add(r[I["主題"]])
         except ValueError: pass
     elif t == "作答" and r[I["答對"]] == "1":
         s["ok"] += 1

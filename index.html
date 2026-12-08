@@ -151,7 +151,7 @@ body {
 #preview { width: 100%; height: 100%; display: block; object-fit: contain; }
 
 /* 單元列表：6 列撐滿整個畫面 */
-.units { flex: 1; min-height: 0; width: 100%; display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); grid-template-rows: repeat(6, minmax(0, 1fr)); gap: 8px; }
+.units { flex: 1; min-height: 0; width: 100%; display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); grid-template-rows: repeat(7, minmax(0, 1fr)); gap: 8px; }
 .unit {
   font: inherit; text-align: left; display: grid; grid-template-columns: 28px 1fr; grid-template-rows: auto auto; align-content: center; column-gap: 8px; row-gap: 2px;
   min-height: 0; overflow: hidden;
@@ -165,6 +165,9 @@ body {
 .unit[aria-pressed="true"] { border: 2px solid var(--accent); padding: 5px 9px; background: color-mix(in srgb, var(--accent) 12%, var(--panel)); }
 .unit.act { grid-template-columns: 1fr; text-align: center; align-content: center; }
 .unit.act .nm { font-size: 15px; }
+.unit.ch { grid-column: 1 / -1; border: 2px dashed var(--accent); color: var(--accent); background: color-mix(in srgb, var(--accent) 8%, var(--panel)); }
+.unit.ch:not(:disabled) { border-style: solid; }
+.unit.ch .st { color: inherit; opacity: .85; }
 .unit.restyle { border: 2px solid var(--accent); padding: 5px 9px; color: var(--accent); background: var(--panel); }
 .unit.go { border: 0; padding: 6px 10px; background: var(--accent); color: var(--accent-ink); }
 .unit.go .st { color: var(--accent-ink); opacity: .85; }
@@ -681,7 +684,7 @@ function record(r) {
 }
 function beginUnit(u) { quitUnit(); sid = Date.now().toString(36) + Math.random().toString(36).slice(2, 6); t0 = Date.now(); live = true; record({ m: "start", u: u + 1, c: "接藥｜" + UNITS[u].name }); }
 function quitUnit() {
-  if (live && S) record({ m: "quit", u: S.unit + 1, c: "接藥｜" + UNITS[S.unit].name, at: S.qi + 1, of: S.order.length, score: S.score, dur: Math.round((Date.now() - t0) / 1000) });
+  if (live && S) record({ m: "quit", u: S.ch ? 0 : S.unit + 1, c: "接藥｜" + (S.ch ? "挑戰模式" : UNITS[S.unit].name), at: S.qi + 1, of: S.order.length, score: S.score, dur: Math.round((Date.now() - t0) / 1000) });
   live = false;
 }
 addEventListener("pagehide", quitUnit);
@@ -714,6 +717,42 @@ function nextPick(u) { for (let d = 1; d < UNITS.length; d++) { const i = (u + d
 
 // ---------- 遊戲狀態 ----------
 let S = null;
+// ---------- 挑戰模式：10 單元全過關才解鎖；100 題混在一起、越來越快、3 條命，答錯或沒接到扣一條 ----------
+const CH_LIVES = 3;
+let CH_BEST = load("drugCatchChallengeBest"); if (typeof CH_BEST !== "number") CH_BEST = 0;
+const chOpen = () => BEST.every(b => b >= PASS);
+function chPool() { return shuffle(UNITS.flatMap((u, ui) => u.qs.map((_, qi) => [ui, qi]))); }
+function startChallenge() {
+  quitUnit();
+  const pool = chPool();
+  S = {
+    ch: true, lives: CH_LIVES, units: pool.map(p => p[0]), unit: pool[0][0], order: pool.map(p => p[1]), qi: 0, score: 0,
+    items: [], queue: [], spawnT: 0.4, basketX: S ? S.basketX : W / 2, targetX: S ? S.targetX : W / 2,
+    mode: "play", particles: [], log: [], colorI: 0, combo: 0, maxCombo: 0, comboFx: null
+  };
+  hideAll();
+  sid = Date.now().toString(36) + Math.random().toString(36).slice(2, 6); t0 = Date.now(); live = true;
+  record({ m: "start", u: 0, c: "接藥｜挑戰模式" });
+  buildQueue(); updateHud(); updateCtl();
+}
+function endChallenge() {
+  S.mode = "end"; updateCtl();
+  const ok = S.log.filter(l => l.right).length, rec = S.score > CH_BEST;
+  if (live) { record({ m: "end", u: 0, c: "接藥｜挑戰模式", n: S.log.length, ok, score: S.score, pass: false, dur: Math.round((Date.now() - t0) / 1000) }); live = false; }
+  if (rec) { CH_BEST = S.score; store("drugCatchChallengeBest", CH_BEST); }
+  $("endTitle").textContent = rec ? "新紀錄！" : "挑戰結束"; $("endTitle").style.color = rec ? "var(--good)" : "var(--ink)";
+  $("endScore").innerHTML = `${S.score}<small> 分</small>`;
+  $("endNote").textContent = `答對 ${ok} 題・最高紀錄 ${CH_BEST} 分`;
+  $("endBtns").innerHTML = `<button class="btn main" data-act="chretry">再挑戰一次</button><button class="btn ghost" data-act="units">單元列表</button>`;
+  const fresh = checkBadges();
+  document.querySelectorAll("#endExtra, .end-head .new-badge").forEach(el => el.remove());
+  $("endNote").insertAdjacentHTML("afterend", `<p class="end-extra" id="endExtra">${S.maxCombo >= 2 ? `最高連對 ${S.maxCombo} 題` : ""}</p>${fresh.map(b => `<span class="new-badge">★ 獲得徽章：${b.name}</span>`).join("")}`);
+  const rows = S.log.filter(l => !l.right);
+  $("review").innerHTML = rows.map(l => `<li><span class="mark ng">✗</span><span>${l.q}<br>${l.picked
+        ? `你接了 <span class="drug ng">${l.picked}</span>（${l.wrong[l.picked]}）`
+        : `<span class="ng">沒接到</span>`}<br>正確答案 <span class="drug ok">${l.a}</span><br><span class="why">${l.why}</span></span></li>`).join("");
+  $("ovEnd").hidden = false; $("review").scrollTop = 0; $("endBtns").querySelector("button").focus();
+}
 function startUnit(u) {
   quitUnit();
   SEL = u;
@@ -739,8 +778,8 @@ function buildQueue() {
   S.items = []; S.spawnT = 0.4;
   qT = Date.now();
 }
-const speed = () => 100 + S.unit * 4 + S.qi * 2; // 落下速度(2026-12-09 由 88 調快到 100)
-const gap = () => 2.0 - S.unit * 0.03 - S.qi * 0.015;
+const speed = () => S.ch ? 136 + Math.min(S.qi, 60) * 2.5 : 100 + S.unit * 4 + S.qi * 2; // 落下速度(2026-12-09 由 88 調快到 100)；挑戰模式從第 10 單元的速度開始越來越快
+const gap = () => S.ch ? Math.max(1.0, 1.73 - Math.min(S.qi, 60) * 0.012) : 2.0 - S.unit * 0.03 - S.qi * 0.015;
 const FORMS = ["capsule", "tablet", "powder"];
 const TABLETS = [["#f7f4ec", "#cfc6b0"], ["#ffd9d6", "#d99a94"], ["#d6e9ff", "#8fb2d9"], ["#fff0b3", "#d4b95a"], ["#dcf3df", "#8cc29a"]];
 const POWDER_TAPE = ["#0f7a5c", "#3a7fc2", "#d1495b", "#8b58c2", "#ec8a35"];
@@ -766,8 +805,8 @@ function spawn() {
 // ---------- HUD ----------
 function updateHud() {
   if (!S) return;
-  $("hudUnit").innerHTML = `單元 <b>${S.unit + 1}</b>`;
-  $("qnum").textContent = `${Math.min(S.qi + 1, 10)} / 10`;
+  $("hudUnit").innerHTML = S.ch ? "<b>挑戰模式</b>" : `單元 <b>${S.unit + 1}</b>`;
+  $("qnum").textContent = S.ch ? "♥".repeat(S.lives) + "♡".repeat(CH_LIVES - S.lives) : `${Math.min(S.qi + 1, 10)} / 10`;
   $("score").textContent = S.score;
   $("qtag").textContent = `${UNITS[S.unit].name} · ${UNITS[S.unit].en}`;
   $("qtext").textContent = S.qi < S.order.length ? curQ().q : "單元結束";
@@ -812,7 +851,7 @@ function finishQuestion(picked) {
   if (right) S.score += 10;
   // 連對：3 題以上在畫面上跳出「連對 N 題！」
   if (right) { S.combo++; S.maxCombo = Math.max(S.maxCombo, S.combo); if (S.combo >= 3) { S.comboFx = { n: S.combo, t: 1.1 }; for (let k = 0; k < 3; k++) burst(S.basketX + (k - 1) * 30, BY - 10, css("--accent")); } }
-  else S.combo = 0;
+  else { S.combo = 0; if (S.ch) S.lives = Math.max(0, S.lives - 1); }
   updateHud();
   const t = $("fbTitle");
   if (right) {
@@ -825,7 +864,8 @@ function finishQuestion(picked) {
     t.textContent = "這題沒接到"; t.style.color = "var(--bad)";
     $("fbExplain").innerHTML = `正確答案 <strong>${q.a}</strong>：${q.why}`;
   }
-  $("btnNext").textContent = S.qi === S.order.length - 1 ? "看結果" : "下一題";
+  $("btnNext").textContent = S.ch ? (S.lives <= 0 ? "看結果" : "下一題") : S.qi === S.order.length - 1 ? "看結果" : "下一題";
+  if (S.ch && !right) t.textContent += S.lives <= 0 ? "・沒命了" : `・剩 ${S.lives} 條命`;
   resetFlag();
   setTimeout(() => { if (S.mode === "feedback") { $("ovFeedback").hidden = false; $("btnNext").focus(); } }, right || picked ? 350 : 0);
 }
@@ -851,7 +891,11 @@ function nextQuestion() {
   if (!S || S.mode !== "feedback") return;
   $("ovFeedback").hidden = true;
   S.qi++;
-  if (S.qi >= S.order.length) { endUnit(); return; }
+  if (S.ch) {
+    if (S.lives <= 0) { endChallenge(); return; }
+    if (S.qi >= S.order.length) { const more = chPool(); S.units.push(...more.map(p => p[0])); S.order.push(...more.map(p => p[1])); }
+    S.unit = S.units[S.qi];
+  } else if (S.qi >= S.order.length) { endUnit(); return; }
   S.mode = "play";
   buildQueue(); updateHud();
 }
@@ -903,6 +947,7 @@ $("endBtns").addEventListener("click", e => {
   if (act === "next") startUnit(S.unit + 1);
   else if (act === "pick") startUnit(+e.target.closest("button").dataset.u);
   else if (act === "retry") startUnit(S.unit);
+  else if (act === "chretry") startChallenge();
   else if (act === "units") openUnits();
 });
 
@@ -929,7 +974,8 @@ function openUnits() {
     return `<button class="unit${passed ? " passed" : ""}" data-i="${i}" aria-pressed="${i === SEL}" ${open ? "" : "disabled"}>
       <span class="no">${passed ? "✓" : i + 1}</span><span class="nm">${u.name}</span><span class="st">${st}</span></button>`;
   }).join("") +
-    `<button class="unit act restyle" data-act="restyle"><span class="nm">換藥籃</span><span class="st">重新選款式與顏色</span></button>
+    `<button class="unit act ch" data-act="ch" ${chOpen() ? "" : "disabled"}><span class="nm">${chOpen() ? "★ 挑戰模式" : "🔒 挑戰模式"}</span><span class="st">${chOpen() ? `100 題混合、越來越快、3 條命${CH_BEST ? `・最高 ${CH_BEST} 分` : ""}` : "10 個單元全部過關就解鎖"}</span></button>
+     <button class="unit act restyle" data-act="restyle"><span class="nm">換藥籃</span><span class="st">重新選款式與顏色</span></button>
      <button class="unit act go" data-act="go"><span class="nm">開始遊戲</span><span class="st" id="goLabel"></span></button>`;
   updateGo();
   $("qtag").textContent = "10 個單元 · 100 題";
@@ -1006,6 +1052,7 @@ $("unitList").addEventListener("click", e => {
   const b = e.target.closest("button"); if (!b || b.disabled) return;
   if (b.dataset.act === "restyle") { openSetup(); return; }
   if (b.dataset.act === "go") { BGM.start(); startUnit(SEL); return; }
+  if (b.dataset.act === "ch") { BGM.start(); startChallenge(); return; }
   SEL = +b.dataset.i;
   $("unitList").querySelectorAll("[data-i]").forEach(x => x.setAttribute("aria-pressed", +x.dataset.i === SEL));
   updateGo();
