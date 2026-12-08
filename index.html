@@ -83,6 +83,16 @@ body {
 .overlay p { margin: 0; color: var(--muted); line-height: 1.6; max-width: 30ch; font-size: 14px; }
 .overlay .explain { color: var(--ink); background: var(--panel); border: 1px solid var(--line); border-radius: 10px; padding: 10px 12px; max-width: 32ch; font-size: 14px; line-height: 1.6; text-align: left; }
 .overlay .explain strong { font-family: var(--font-drug); }
+/* 這題怪怪的：回報按鈕與回報框 */
+#ovFeedback { overflow-y: auto; justify-content: safe center; padding-top: 56px; }
+.flag-link { font: inherit; font-size: 13px; background: transparent; border: 0; color: var(--muted); text-decoration: underline; cursor: pointer; padding: 6px 4px; min-height: 40px; }
+.flag-box { width: 100%; max-width: 32ch; display: grid; gap: 8px; padding: 10px; border: 1px solid var(--line); border-radius: 10px; background: var(--panel); text-align: left; }
+.flag-box .chips { display: flex; flex-wrap: wrap; gap: 6px; }
+.flag-box .chip { font: inherit; font-size: 13px; border: 1.5px solid var(--line); background: var(--panel); color: var(--ink); border-radius: 999px; padding: 6px 10px; min-height: 36px; cursor: pointer; }
+.flag-box .chip[aria-pressed=true] { border-color: var(--accent); background: color-mix(in srgb, var(--accent) 15%, transparent); }
+.flag-box textarea { font: inherit; font-size: 16px; width: 100%; box-sizing: border-box; min-height: 52px; padding: 6px 8px; border-radius: 8px; border: 1px solid var(--line); background: var(--panel); color: var(--ink); resize: vertical; }
+.flag-send { font: inherit; font-size: 14px; font-weight: 700; border: 1.5px solid var(--accent); color: var(--accent); background: transparent; border-radius: 999px; padding: 6px 14px; min-height: 36px; cursor: pointer; justify-self: start; }
+.flag-thanks { color: var(--good); font-weight: 700; font-size: 14px; }
 /* 全螢幕的一頁式畫面：內容固定在一個畫面內，主要按鈕固定在最下面 */
 .overlay.screen {
   position: fixed; inset: 0; z-index: 20; background: var(--bg); backdrop-filter: none;
@@ -296,6 +306,8 @@ body {
       <div class="explain" id="fbExplain"></div>
       <button class="btn" id="btnNext">下一題</button>
       <span class="keys">按空白鍵繼續</span>
+      <button class="flag-link" type="button" id="btnFlag">這題怪怪的？我要回報</button>
+      <div id="fbFlagBox"></div>
     </div>
 
     <div class="overlay screen" id="ovEnd" hidden>
@@ -719,6 +731,7 @@ function burst(x, y, color) {
 const keys = {};
 addEventListener("keydown", e => {
   if (e.target.tagName === "INPUT") return;
+  if (e.target.closest && e.target.closest("#fbFlagBox, #btnFlag")) return;
   if (e.key === "Escape" || e.key === "p" || e.key === "P") {
     if (S && S.mode === "paused") resumeGame(); else pauseGame("pause");
     return;
@@ -758,7 +771,26 @@ function finishQuestion(picked) {
     $("fbExplain").innerHTML = `正確答案 <strong>${q.a}</strong>：${q.why}`;
   }
   $("btnNext").textContent = S.qi === S.order.length - 1 ? "看結果" : "下一題";
+  resetFlag();
   setTimeout(() => { if (S.mode === "feedback") { $("ovFeedback").hidden = false; $("btnNext").focus(); } }, right || picked ? 350 : 0);
+}
+// ---------- 這題怪怪的：學生回報(記成 flag，和藥劑隨手練記在同一份試算表) ----------
+const FLAG_WHY = ["答案好像有錯", "題目看不懂", "選項有問題", "解析不清楚", "其他"];
+function resetFlag() { $("btnFlag").hidden = false; $("fbFlagBox").innerHTML = ""; }
+function flagQ() {
+  const box = $("fbFlagBox");
+  if (box.innerHTML) { box.innerHTML = ""; return; }
+  const u = S.unit, k = S.order[S.qi];
+  let why = null;
+  box.innerHTML = `<div class="flag-box"><div class="chips">${FLAG_WHY.map(w => `<button class="chip" type="button" aria-pressed="false">${w}</button>`).join("")}</div><textarea id="flagTxt" placeholder="補充說明(選填)" maxlength="300"></textarea><button class="flag-send" type="button" id="flagSend">送出回報</button></div>`;
+  box.querySelectorAll(".chip").forEach(b => b.onclick = () => { why = b.textContent; box.querySelectorAll(".chip").forEach(x => x.setAttribute("aria-pressed", x === b)); $("flagSend").textContent = "送出回報"; });
+  $("flagSend").onclick = () => {
+    if (!why) { $("flagSend").textContent = "請先選一個原因"; return; }
+    record({ m: "flag", u: u + 1, c: "接藥｜" + UNITS[u].name, id: `接藥#${u + 1}-${k + 1}`, x: "接藥小遊戲", why, txt: $("flagTxt").value.trim() });
+    $("btnFlag").hidden = true;
+    box.innerHTML = `<p class="flag-thanks">已回報，老師會每週檢查，謝謝你！</p>`;
+    $("btnNext").focus();
+  };
 }
 function nextQuestion() {
   if (!S || S.mode !== "feedback") return;
@@ -1249,6 +1281,7 @@ $("btnStart").onclick = openSetup;
 $("btnBack").onclick = () => { hideAll(); $("ovStart").hidden = false; $("nameInput").focus(); };
 $("btnConfirm").onclick = () => { store("drugCatchBasket", CFG); openUnits(); };
 $("btnNext").onclick = nextQuestion;
+$("btnFlag").onclick = flagQ;
 
 function draw() {
   const g = ctx.createLinearGradient(0, 0, 0, H);
