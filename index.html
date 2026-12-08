@@ -183,6 +183,17 @@ body {
 .score-big { font-family: var(--font-drug); font-size: 44px; font-weight: 700; color: var(--accent); font-variant-numeric: tabular-nums; line-height: 1; }
 .score-big small { font-size: 18px; color: var(--muted); }
 .end-note { font-size: 14px; color: var(--muted); max-width: 32ch; line-height: 1.6; margin: 0; }
+/* 結算頁按鈕：主要按鈕佔滿一整排，其他兩個並排 */
+#endBtns { flex-wrap: wrap; }
+#endBtns .btn.main { flex: 1 1 100%; }
+#endBtns .btn.ghost { flex: 1 1 0; }
+.end-extra { font-size: 13px; color: var(--muted); margin: 0; }
+.new-badge { display: inline-flex; align-items: center; gap: 6px; font-size: 13px; font-weight: 700; color: var(--accent); background: color-mix(in srgb, var(--accent) 14%, var(--panel)); border: 1.5px solid var(--accent); border-radius: 999px; padding: 4px 12px; animation: pop .5s ease-out; }
+@keyframes pop { 0% { transform: scale(.6); opacity: 0; } 70% { transform: scale(1.08); } 100% { transform: scale(1); opacity: 1; } }
+/* 徽章列 */
+.badges { display: flex; flex-wrap: wrap; gap: 6px; justify-content: center; margin: 2px 0 4px; }
+.badge { font-size: 11px; font-weight: 700; border-radius: 999px; padding: 3px 9px; border: 1.5px dashed var(--line); color: var(--muted); }
+.badge.on { border: 1.5px solid var(--accent); color: var(--accent-ink); background: var(--accent); }
 
 /* 暫停／離開 */
 .ctl { position: absolute; top: 8px; right: 8px; display: flex; gap: 6px; z-index: 5; }
@@ -661,6 +672,25 @@ if (!Array.isArray(BEST) || BEST.length !== UNITS.length) BEST = UNITS.map(() =>
 // 過關門檻：答對 7 成(70 分)就算過關；單元全部開放，學生自己挑(2026-12-09 取消依序解鎖)
 const PASS = 70;
 const unlocked = i => true;
+// 徽章：存在這支手機
+const BADGES = [
+  { k: "first", name: "初次過關" },
+  { k: "combo5", name: "連對 5 題" },
+  { k: "perfect", name: "滿分 100" },
+  { k: "half", name: "過關 5 個單元" },
+  { k: "all", name: "10 單元全過關" }
+];
+let GOT = load("drugCatchBadges"); if (!GOT || typeof GOT !== "object") GOT = {};
+function checkBadges() {
+  const passedN = BEST.filter(b => b >= PASS).length, fresh = [];
+  const want = { first: passedN >= 1, combo5: S && S.maxCombo >= 5, perfect: BEST.some(b => b === 100), half: passedN >= 5, all: passedN >= UNITS.length };
+  BADGES.forEach(b => { if (want[b.k] && !GOT[b.k]) { GOT[b.k] = new Date().toISOString(); fresh.push(b); } });
+  if (fresh.length) store("drugCatchBadges", GOT);
+  return fresh;
+}
+const badgeRow = () => `<div class="badges" aria-label="徽章">${BADGES.map(b => `<span class="badge${GOT[b.k] ? " on" : ""}">${GOT[b.k] ? "★ " : ""}${b.name}</span>`).join("")}</div>`;
+// 推薦下一個單元：從這個單元往後找第一個還沒過關的(繞回開頭)，全部過關就回傳 -1
+function nextPick(u) { for (let d = 1; d < UNITS.length; d++) { const i = (u + d) % UNITS.length; if (!(BEST[i] >= PASS)) return i; } return -1; }
 
 // ---------- 遊戲狀態 ----------
 let S = null;
@@ -670,7 +700,7 @@ function startUnit(u) {
   S = {
     unit: u, order: shuffle(UNITS[u].qs.map((_, i) => i)), qi: 0, score: 0,
     items: [], queue: [], spawnT: 0.4, basketX: S ? S.basketX : W / 2, targetX: S ? S.targetX : W / 2,
-    mode: "play", particles: [], log: [], colorI: 0
+    mode: "play", particles: [], log: [], colorI: 0, combo: 0, maxCombo: 0, comboFx: null
   };
   hideAll();
   beginUnit(u);
@@ -760,10 +790,13 @@ function finishQuestion(picked) {
   S.mode = "feedback";
   S.items = []; S.queue = [];
   if (right) S.score += 10;
+  // 連對：3 題以上在畫面上跳出「連對 N 題！」
+  if (right) { S.combo++; S.maxCombo = Math.max(S.maxCombo, S.combo); if (S.combo >= 3) { S.comboFx = { n: S.combo, t: 1.1 }; for (let k = 0; k < 3; k++) burst(S.basketX + (k - 1) * 30, BY - 10, css("--accent")); } }
+  else S.combo = 0;
   updateHud();
   const t = $("fbTitle");
   if (right) {
-    t.textContent = "答對了！ +10"; t.style.color = "var(--good)";
+    t.textContent = S.combo >= 3 ? `連對 ${S.combo} 題！ +10` : "答對了！ +10"; t.style.color = "var(--good)";
     $("fbExplain").innerHTML = `<strong>${q.a}</strong>：${q.why}`;
   } else if (picked) {
     t.textContent = "接錯了"; t.style.color = "var(--bad)";
@@ -815,13 +848,24 @@ function endUnit() {
   $("endScore").innerHTML = `${S.score}<small> / 100</small>`;
   const wrongN = S.log.filter(l => !l.right).length;
   $("endNote").textContent = passed
-    ? (last ? "10 個單元全部過關，恭喜！" : `下一個單元：${UNITS[u + 1].name}`)
-    : `錯了 ${wrongN} 題，答對 7 題就能過關。先看下面的錯題檢討，再重新挑戰；題目順序會重新洗牌。`;
-  const btns = [];
-  if (passed && !last) btns.push(`<button class="btn" data-act="next">下一單元</button>`);
-  if (!passed) btns.push(`<button class="btn" data-act="retry">重新挑戰</button>`);
+    ? (nextPick(u) < 0 ? "10 個單元全部過關，恭喜！" : "接著挑戰下一個還沒過的單元吧！")
+    : `錯了 ${wrongN} 題，答對 7 題就能過關，${S.score >= 50 ? "只差一點點！" : "再試一次！"}先看下面的錯題檢討，再重新挑戰；題目順序會重新洗牌。`;
+  // 結算頁：主要大按鈕留住學生再玩一關(沒過→再挑戰一次；過關→推薦還沒過的單元)
+  const pick = nextPick(u), btns = [];
+  if (!passed) {
+    btns.push(`<button class="btn main" data-act="retry">再挑戰一次</button>`);
+    if (pick >= 0) btns.push(`<button class="btn ghost" data-act="pick" data-u="${pick}">換一個單元</button>`);
+  } else if (pick >= 0) {
+    btns.push(`<button class="btn main" data-act="pick" data-u="${pick}">下一關：${UNITS[pick].name}</button>`);
+    btns.push(`<button class="btn ghost" data-act="retry">再玩一次</button>`);
+  } else {
+    btns.push(`<button class="btn main" data-act="retry">再玩一次</button>`);
+  }
   btns.push(`<button class="btn ghost" data-act="units">單元列表</button>`);
   $("endBtns").innerHTML = btns.join("");
+  const fresh = checkBadges();
+  document.querySelectorAll("#endExtra, .end-head .new-badge").forEach(el => el.remove());
+  $("endNote").insertAdjacentHTML("afterend", `<p class="end-extra" id="endExtra">${S.maxCombo >= 2 ? `最高連對 ${S.maxCombo} 題` : ""}</p>${fresh.map(b => `<span class="new-badge">★ 獲得徽章：${b.name}</span>`).join("")}`);
   // 錯題排前面並附說明(過關但有錯題時也一樣)
   const rows = [...S.log.filter(l => !l.right), ...S.log.filter(l => l.right)];
   $("review").innerHTML = rows.map(l => l.right
@@ -837,6 +881,7 @@ function endUnit() {
 $("endBtns").addEventListener("click", e => {
   const act = e.target.closest("button")?.dataset.act;
   if (act === "next") startUnit(S.unit + 1);
+  else if (act === "pick") startUnit(+e.target.closest("button").dataset.u);
   else if (act === "retry") startUnit(S.unit);
   else if (act === "units") openUnits();
 });
@@ -849,6 +894,8 @@ function openUnits() {
   updateCtl();
   const passedN = BEST.filter(b => b >= PASS).length;
   $("progress").innerHTML = `<span>已通過 <b>${passedN}</b> / ${UNITS.length} 個單元</span><button class="rep-btn" type="button" id="btnReport">學習報告</button>`;
+  $("progress").nextElementSibling?.classList.contains("badges") && $("progress").nextElementSibling.remove();
+  $("progress").insertAdjacentHTML("afterend", badgeRow());
   $("btnReport").onclick = openReport;
   // 預設選取：第一個已解鎖但還沒通過的單元
   if (SEL === null || !unlocked(SEL)) {
@@ -1059,6 +1106,7 @@ function step(dt) {
   }
   for (const p of S.particles) { p.x += p.vx * dt; p.y += p.vy * dt; p.vy += 300 * dt; p.t -= dt; }
   S.particles = S.particles.filter(p => p.t > 0);
+  if (S.comboFx) { S.comboFx.t -= dt; if (S.comboFx.t <= 0) S.comboFx = null; }
 }
 
 function roundRect(x, y, w, h, r, c = ctx) {
@@ -1298,6 +1346,14 @@ function draw() {
   drawBasket(S.basketX);
   for (const p of S.particles) { ctx.globalAlpha = Math.max(0, p.t / 0.7); ctx.fillStyle = p.color; ctx.fillRect(p.x - 3, p.y - 3, 6, 6); }
   ctx.globalAlpha = 1;
+  if (S.comboFx && S.comboFx.t > 0) {
+    const f = S.comboFx, k = Math.min(1, (1.1 - f.t) * 6);
+    ctx.globalAlpha = Math.min(1, f.t * 2); ctx.textAlign = "center"; ctx.textBaseline = "middle";
+    ctx.font = `900 ${Math.round(22 + 10 * k)}px ${css("--font-ui")}`; ctx.lineWidth = 5; ctx.strokeStyle = css("--panel");
+    const y = H * 0.42 - (1.1 - f.t) * 30, txt = `連對 ${f.n} 題！`;
+    ctx.strokeText(txt, W / 2, y); ctx.fillStyle = css("--accent"); ctx.fillText(txt, W / 2, y);
+    ctx.globalAlpha = 1;
+  }
 }
 requestAnimationFrame(frame);
 </script>
