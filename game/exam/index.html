@@ -128,7 +128,7 @@ const L="ABCD";
 // 使用紀錄：與隨手練共用同一個回報網址、暱稱與裝置代號
 const REPORT_URL="https://script.google.com/macros/s/AKfycbx_n9Qw4utyxNJ2COu54wXA_fpcBXH9PKNWPjnCG7eMbVNzidgLmZnffTdERiet-r7K/exec";
 const DEV=(()=>{let d=ls.get("aphar_dev","");if(!/^[a-z0-9]{4}$/.test(d)){d=Math.random().toString(36).slice(2,6).padEnd(4,"0");ls.set("aphar_dev",d)}return d})();
-function record(r){r.stu=ls.get("aphar_stu","")||("未命名-"+DEV);r.t=new Date().toISOString();r.src="歷屆實戰";if(!REPORT_URL)return;const body=JSON.stringify(r);try{if(!(navigator.sendBeacon&&navigator.sendBeacon(REPORT_URL,body)))fetch(REPORT_URL,{method:"POST",mode:"no-cors",body})}catch(e){}}
+function record(r){r.stu=ls.get("aphar_stu","")||("未命名-"+DEV);r.t=new Date().toISOString();r.src="歷屆實戰";try{if(r.m==="quiz"||r.m==="sort"){const D=new Date(),k=D.getFullYear()+"-"+String(D.getMonth()+1).padStart(2,"0")+"-"+String(D.getDate()).padStart(2,"0");let a=JSON.parse(localStorage.getItem("aphar_days")||"[]");if(!Array.isArray(a))a=[];if(!a.includes(k)){a.push(k);a=a.slice(-400);localStorage.setItem("aphar_days",JSON.stringify(a))}}}catch(e){}if(!REPORT_URL)return;const body=JSON.stringify(r);try{if(!(navigator.sendBeacon&&navigator.sendBeacon(REPORT_URL,body)))fetch(REPORT_URL,{method:"POST",mode:"no-cors",body})}catch(e){}}
 
 let INDEX=[],EX=null,ST=null,cur=0,tick=null,view=null;
 const BEST=()=>ls.get("aphar_exam_best",{});

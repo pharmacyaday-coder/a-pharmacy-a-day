@@ -672,6 +672,7 @@ let sid = null, t0 = 0, qT = 0, live = false;
 const DEV = (() => { let d = load("aphar_dev"); if (!/^[a-z0-9]{4}$/.test(d || "")) { d = Math.random().toString(36).slice(2, 6).padEnd(4, "0"); store("aphar_dev", d); } return d; })();
 function record(r) {
   r.stu = (CFG && CFG.name) || ("未命名-" + DEV); r.t = new Date().toISOString(); r.sid = sid; r.game = "接藥小遊戲";
+  try{if(r.m==="quiz"||r.m==="sort"){const D=new Date(),k=D.getFullYear()+"-"+String(D.getMonth()+1).padStart(2,"0")+"-"+String(D.getDate()).padStart(2,"0");let a=JSON.parse(localStorage.getItem("aphar_days")||"[]");if(!Array.isArray(a))a=[];if(!a.includes(k)){a.push(k);a=a.slice(-400);localStorage.setItem("aphar_days",JSON.stringify(a))}}}catch(e){} // 連續學習天數：有作答的日期(學習站讀這份)
   LOG.push(r); if (LOG.length > 5000) LOG = LOG.slice(-5000); store("drugCatchLog", LOG);
   if (REPORT_URL) {
     const body = JSON.stringify(r);

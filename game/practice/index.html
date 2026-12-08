@@ -270,6 +270,7 @@ let sid=null,t0=0,qT=0,live=false;
 const DEV=(()=>{let d=ls.get("aphar_dev","");if(!/^[a-z0-9]{4}$/.test(d)){d=Math.random().toString(36).slice(2,6).padEnd(4,"0");ls.set("aphar_dev",d)}return d})();
 function record(r){
   r.stu=$("stu").value.trim()||("未命名-"+DEV);r.t=new Date().toISOString();r.sid=sid;
+  try{if(r.m==="quiz"||r.m==="sort"){const D=new Date(),k=D.getFullYear()+"-"+String(D.getMonth()+1).padStart(2,"0")+"-"+String(D.getDate()).padStart(2,"0");let a=JSON.parse(localStorage.getItem("aphar_days")||"[]");if(!Array.isArray(a))a=[];if(!a.includes(k)){a.push(k);a=a.slice(-400);localStorage.setItem("aphar_days",JSON.stringify(a))}}}catch(e){} // 連續學習天數：有作答的日期(學習站讀這份)
   LOG.push(r);if(LOG.length>5000)LOG=LOG.slice(-5000);ls.set(K("log"),LOG);
   if(REPORT_URL){const body=JSON.stringify(Object.assign({},r,{c:S.pre+r.c}));try{if(!(navigator.sendBeacon&&navigator.sendBeacon(REPORT_URL,body)))fetch(REPORT_URL,{method:"POST",mode:"no-cors",body})}catch(e){}}
 }
