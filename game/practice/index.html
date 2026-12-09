@@ -206,6 +206,10 @@ h1{color:var(--a)}
 
 /* 單元題數超過10題：題號每排10個，自動換行 */
 .tray{flex-wrap:wrap}.cap{flex:0 0 calc((100% - 54px)/10);height:26px}
+
+.gopr{margin-left:8px;padding:3px 8px;border-radius:999px;border:1px solid var(--a);background:none;color:var(--a);font:inherit;font-size:12px;font-weight:700;cursor:pointer;white-space:nowrap}
+.extab{width:100%;border-collapse:collapse;font-size:14px}.extab th,.extab td{padding:7px 3px;text-align:center;border-top:1px solid var(--line)}.extab th{color:var(--soft);font-weight:600;border-top:0}.extab td:first-child{text-align:left;white-space:nowrap}
+.tips p{margin:0 0 8px;padding:10px 12px;border-radius:12px;background:color-mix(in srgb,var(--a) 10%,transparent);line-height:1.6}
 </style>
 
 <div class="wrap">
@@ -443,17 +447,35 @@ function startReview(){const ids=WRONG_IDS();if(!ids.length){wrongPage();return}
 function startSort(){view="sort";tabs("sort");chap=null;queue=shuffle(SORT);i=0;res=[];picks=[];notes=[];score=0;combo=0;begin("分類點選");show()}
 function report(){
   navLeave();quit();view="rep";tabs("rep");tray(0);
-  const Q=LOG.filter(r=>r.m==="quiz"),ok=Q.filter(r=>r.ok).length,stus=new Set(LOG.map(r=>r.stu));
+  const Q=LOG.filter(r=>r.m==="quiz"),ok=Q.filter(r=>r.ok).length,acc=Q.length?Math.round(ok/Q.length*100):0;
   const by={};Q.forEach(r=>{(by[r.c]=by[r.c]||{n:0,ok:0});by[r.c].n++;if(r.ok)by[r.c].ok++});
   const miss={};Q.forEach(r=>{if(!r.ok)miss[r.id]=(miss[r.id]||0)+1});
   const qtxt=q=>{const c=(q.ctx||[]).join("").replace(/<[^>]+>/g,"");return (c?`<span style="color:var(--soft)">[前情：${esc(c.length>70?c.slice(0,70)+"…":c)}]</span> `:"")+esc(q.q)};
-  const top=Object.entries(miss).sort((a,b)=>b[1]-a[1]).slice(0,10).map(([id,n])=>{const q=BANK.find(b=>b.id===id);return q?`<li>${qtxt(q)} <span style="color:var(--soft)">(${esc(q.x)}，錯${n}次)</span></li>`:""}).join("");
-  const rows=Object.entries(by).sort((a,b)=>a[1].ok/a[1].n-b[1].ok/b[1].n).map(([c,v])=>{const p=Math.round(v.ok/v.n*100);return`<div class="row"><span>${esc(c)}</span><div class="bar"><i style="width:${p}%;background:${p<60?"var(--no)":"var(--ok)"}"></i></div><span>${p}%，${v.n}題</span></div>`}).join("");
-  const sec=Q.filter(r=>r.ms).map(r=>r.ms);const avgS=sec.length?Math.round(sec.reduce((a,b)=>a+b,0)/sec.length/1000):0;
-  const st=LOG.filter(r=>r.m==="start").length,en=LOG.filter(r=>r.m==="end").length;
-  const fl={};LOG.filter(r=>r.m==="flag").forEach(r=>{(fl[r.id]=fl[r.id]||[]).push(r.why)});
-  const flags=Object.entries(fl).sort((a,b)=>b[1].length-a[1].length).map(([id,w])=>{const q=BANK.find(b=>b.id===id);return q?`<li>${qtxt(q)} <span style="color:var(--soft)">(${esc(q.x)}，回報${w.length}次：${esc([...new Set(w)].join("、"))})</span></li>`:""}).join("");
-  $("card").innerHTML=`<h2>學習報告</h2><p class="pre" style="margin:0 0 12px;font-size:13px;color:var(--soft)">紀錄存在這支手機的瀏覽器裡；換手機、換瀏覽器或清除瀏覽器資料，紀錄就會消失。</p><div class="kpis"><div class="stat"><b>${avgS}秒</b><span>每題平均</span></div><div class="stat"><b>${st?Math.round(en/st*100):0}%</b><span>闖關完成率</span></div><div class="stat"><b>${Q.length}</b><span>作答題數</span></div></div><div class="kpis"><div class="stat"><b>${Q.length?Math.round(ok/Q.length*100):0}%</b><span>正確率</span></div></div>${Q.length?`<h2>各主題正確率(低到高)</h2><div class="rows">${rows}</div><h2 style="margin-top:18px">最常答錯的題目</h2><ol class="miss">${top||"<li>目前沒有答錯紀錄</li>"}</ol>`:`<p class="pre">還沒有作答紀錄，先去闖一關，報告就會出現。</p>`}<button class="next ghost" id="clr">清除這台裝置的紀錄</button>`;
+  const top=Object.entries(miss).sort((a,b)=>b[1]-a[1]).slice(0,10).map(([id,n])=>{const q=BANK.find(b=>b.id===id);return q?`<li>${qtxt(q)} <span style="color:var(--soft)">(${esc(yearLabel(q.x))}・錯${n}次)</span></li>`:""}).join("");
+  const units=Object.entries(by).filter(([c])=>CH.some(x=>x.name===c)).map(([c,v])=>({c,n:v.n,p:Math.round(v.ok/v.n*100)})).sort((a,b)=>a.p-b.p);
+  const rows=units.map(u=>`<div class="row"><span>${esc(u.c)}</span><div class="bar"><i style="width:${u.p}%;background:${u.p<60?"var(--no)":"var(--ok)"}"></i></div><span>${u.p}%<button class="gopr" data-c="${esc(u.c)}">去練習 ›</button></span></div>`).join("");
+  // 歷屆試題成績(與歷屆試題頁共用紀錄)
+  const EB=ls.get("aphar_exam_best",{}),yrs=[...new Set(Object.keys(EB).map(id=>id.split("_")[0]))].sort().reverse();
+  const sc=(y,p)=>{const o=EB[y+"_"+p];return o?(o.last??o.best):null};
+  const exRows=yrs.map(y=>{const v=[1,2,3].map(p=>sc(y,p)),t=Math.round(v.filter(x=>x!=null).reduce((a,b)=>a+b,0)*100)/100;return `<tr><td>${esc(yearLabel(y).replace(/第(\d)次/,(m,d)=>"第"+"一二"[d-1]+"次"))}</td>${v.map(x=>`<td>${x==null?"—":x}</td>`).join("")}<td><b>${t}</b></td></tr>`}).join("");
+  // 建議：依作答紀錄自動產生
+  const tips=[];
+  if(Q.length<50)tips.push(`目前作答 ${Q.length} 題，還不多。建議先把每個單元都練過一輪，報告和建議才會比較準。`);
+  units.filter(u=>u.n>=5&&u.p<60).slice(0,3).forEach((u,j)=>tips.push(`「${u.c}」正確率 ${u.p}%，${j?"也偏低":"是目前最弱的單元"}。建議先回講義把這個單元的重點看過，再把這單元的題目全部重刷一次。`));
+  const untouched=CH.filter(x=>!by[x.name]).map(x=>x.name);
+  if(untouched.length&&untouched.length<CH.length)tips.push(`還有 ${untouched.length} 個單元沒練過：${untouched.slice(0,4).join("、")}${untouched.length>4?"等":""}。國考每個單元都可能出，建議排進這週進度。`);
+  const nW=WRONG_IDS().length;if(nW)tips.push(`錯題複習還有 ${nW} 題。建議每天先清 10 題錯題再練新單元，同樣的錯才不會再犯。`);
+  const topMiss=Object.values(miss).filter(n=>n>=2).length;if(topMiss)tips.push(`有 ${topMiss} 題錯了 2 次以上，代表觀念可能記混了。建議把這幾題的正確選項抄在筆記，考前再看一次。`);
+  if(yrs.length){const y=yrs[0],v=[1,2,3].map(p=>({p,s:sc(y,p)})).filter(x=>x.s!=null);if(v.length>=2){const lo=v.reduce((a,b)=>a.s<b.s?a:b);tips.push(`${y.split("-")[0]}年第${"一二"[y.split("-")[1]-1]}次歷屆試題中，藥學(${"一二三"[lo.p-1]})分數最低(${lo.s}分)，建議多花時間在這一科。`)}}
+  else if(Q.length>=100&&acc>=70)tips.push(`練功房正確率 ${acc}%，基礎不錯了。建議開始寫整份「歷屆試題」，練習在時間內寫完 80 題。`);
+  if(Q.length>=50&&acc>=80&&!units.some(u=>u.n>=5&&u.p<60))tips.push(`整體正確率 ${acc}%，表現很好！維持每天練習，並用錯題複習把最後的弱點補起來。`);
+  $("card").innerHTML=`<h2>學習報告</h2><p class="pre" style="margin:0 0 12px;font-size:13px;color:var(--soft)">紀錄存在這支手機的瀏覽器裡；換手機、換瀏覽器或清除瀏覽器資料，紀錄就會消失。</p>
+  <h2>1. 總覽</h2><div class="kpis"><div class="stat"><b>${Q.length}</b><span>作答題數</span></div><div class="stat"><b>${acc}%</b><span>正確率</span></div></div>
+  ${Q.length?`<h2 style="margin-top:18px">2. 各單元正確率(低到高)</h2><div class="rows">${rows}</div><h2 style="margin-top:18px">3. 最常答錯的題目</h2><ol class="miss">${top||"<li>目前沒有答錯紀錄</li>"}</ol>`:`<p class="pre">還沒有作答紀錄，先去闖一關，報告就會出現。</p>`}
+  <h2 style="margin-top:18px">4. 歷屆試題成績</h2>${exRows?`<table class="extab"><tr><th>考試</th><th>藥學(一)</th><th>藥學(二)</th><th>藥學(三)</th><th>總分</th></tr>${exRows}</table><p class="pre" style="font-size:12px;color:var(--soft);margin:6px 0 0">各科以最近一次交卷的分數計算</p>`:`<p class="pre">還沒寫過整份歷屆試題。到學習站的「歷屆試題」寫完一份，成績就會出現在這裡。</p>`}
+  <h2 style="margin-top:18px">5. 給你的建議</h2><div class="tips">${(tips.length?tips:["先去闖一關，作答後這裡會依你的紀錄給建議。"]).map(t=>`<p>${esc(t)}</p>`).join("")}</div><p class="pre" style="font-size:12px;color:var(--soft);margin:6px 0 0">依這台裝置的作答紀錄自動產生</p>
+  <button class="next ghost" id="clr">清除這台裝置的紀錄</button>`;
+  $("card").querySelectorAll(".gopr").forEach(b=>b.onclick=()=>{startChap(b.dataset.c);scrollTo({top:$("tray").getBoundingClientRect().top+scrollY-8})});
   $("clr").onclick=e=>{if(e.target.dataset.sure){LOG=[];ls.set(K("log"),LOG);report()}else{e.target.dataset.sure=1;e.target.textContent="再按一次確認清除"}};
 }
 $("t-quiz").onclick=levels;$("t-wrong").onclick=wrongPage;$("t-rep").onclick=report;
