@@ -394,7 +394,7 @@ function flagQ(q){
   let why=null;
   box.innerHTML=`<div class="flagbox"><div class="chips">${WHY.map(w=>`<button class="chip" aria-pressed="false">${w}</button>`).join("")}</div><textarea id="ftxt" placeholder="補充說明(選填)" maxlength="300"></textarea><button class="next ghost" id="fsend">送出回報</button></div>`;
   box.querySelectorAll(".chip").forEach(b=>b.onclick=()=>{why=b.textContent;box.querySelectorAll(".chip").forEach(x=>x.setAttribute("aria-pressed",x===b))});
-  $("fsend").onclick=()=>{if(!why){$("fsend").textContent="請先選一個原因";return}record({m:"flag",c:chap,id:q.id,x:q.x,why,txt:$("ftxt").value.trim()});$("flag").hidden=true;box.innerHTML=`<p class="thanks">已回報，老師會每週檢查，謝謝你！</p>`};
+  $("fsend").onclick=()=>{if(!why){$("fsend").textContent="請先選一個原因";return}record({m:"flag",c:chap,id:q.id,x:q.x,why,txt:$("ftxt").value.trim()});$("flag").hidden=true;box.innerHTML=`<p class="thanks">已回報，老師會盡快檢查，謝謝你！</p>`};
 }
 function pick(k){
   if(answered)return;answered=true;

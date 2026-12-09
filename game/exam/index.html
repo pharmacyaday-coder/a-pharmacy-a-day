@@ -119,6 +119,10 @@ dialog h2{margin:0 0 10px;font-size:19px}
 .sess .tot{border-top:1px solid color-mix(in srgb,currentColor 18%,transparent);margin-top:4px;padding-top:8px;font-weight:800}
 .sess .sn{margin:6px 0 0;font-size:13px;opacity:.7}
 .golink{display:block;text-align:center;text-decoration:none;margin-top:10px}
+.flagq{display:block;margin:8px 0 0;font:inherit;font-size:14px;background:transparent;border:0;color:inherit;opacity:.65;text-decoration:underline;cursor:pointer;padding:10px 0;min-height:44px}
+.fbox .chips{display:flex;flex-wrap:wrap;gap:8px;margin:4px 0 8px}.fbox .chip{font:inherit;font-size:14px;padding:8px 12px;min-height:40px;border-radius:999px;border:1.5px solid color-mix(in srgb,currentColor 25%,transparent);background:transparent;color:inherit;cursor:pointer}
+.fbox .chip[aria-pressed="true"]{border-color:currentColor;font-weight:800}.fbox textarea{width:100%;min-height:70px;border-radius:12px;border:1.5px solid color-mix(in srgb,currentColor 20%,transparent);padding:10px;font:inherit;background:transparent;color:inherit;box-sizing:border-box}
+.fbox .thanks{font-weight:700;opacity:.8}
 </style>
 <script src="../compat.js"></script>
 </head>
@@ -263,12 +267,22 @@ function result(res,old,timeup){setP(EX.meta.paper);view="result";RV.res=res;con
   app.querySelectorAll(".seg button").forEach(b=>b.onclick=()=>{RV.mode=b.dataset.v;rvlist()});RV.mode="wrong";rvlist();scrollTo(0,0)}
 function rvlist(){const res=RV.res;app.querySelectorAll(".seg button").forEach(b=>b.setAttribute("aria-pressed",b.dataset.v===RV.mode));
   const idx=EX.q.map((q,i)=>i).filter(i=>{const q=EX.q[i],ok=q.tag==="送分"||isRight(q,res.ans[i]);return RV.mode==="all"||(RV.mode==="wrong"&&!ok)||(RV.mode==="flag"&&res.ans[i]==null)});
-  $("rvlist").innerHTML=idx.length?idx.map(i=>reviewCard(i,res.ans[i])).join(""):`<p class="empty">${RV.mode==="wrong"?"沒有錯題，太厲害了！":"沒有這類題目"}</p>`}
+  $("rvlist").innerHTML=idx.length?idx.map(i=>reviewCard(i,res.ans[i])).join(""):`<p class="empty">${RV.mode==="wrong"?"沒有錯題，太厲害了！":"沒有這類題目"}</p>`;
+  $("rvlist").querySelectorAll(".flagq").forEach(b=>b.onclick=()=>flagQ(b))}
+/* 這題怪怪的：學生回報，每天早上由老師端處理 */
+const WHY=["答案好像有錯","題目看不懂","選項有問題","圖片或格式有問題","其他"];
+function flagQ(btn){const box=btn.nextElementSibling;if(box.innerHTML){box.innerHTML="";return}
+  const q=EX.q[+btn.dataset.i],m=EX.meta;let why=null;
+  box.innerHTML=`<div class="chips">${WHY.map(w=>`<button class="chip" aria-pressed="false">${w}</button>`).join("")}</div><textarea class="ftxt" placeholder="補充說明(選填)" maxlength="300"></textarea><button class="btn ghost fsend">送出回報</button>`;
+  box.querySelectorAll(".chip").forEach(c=>c.onclick=()=>{why=c.textContent;box.querySelectorAll(".chip").forEach(x=>x.setAttribute("aria-pressed",x===c))});
+  box.querySelector(".fsend").onclick=e=>{if(!why){e.target.textContent="請先選一個原因";return}
+    record({m:"flag",c:"歷屆試題｜"+examName(m),id:m.id+"#"+q.n,x:m.year,n:q.n,why,txt:box.querySelector(".ftxt").value.trim()});
+    btn.hidden=true;box.innerHTML=`<p class="thanks">已回報，老師會盡快檢查，謝謝你！</p>`}}
 function reviewCard(i,a){const q=EX.q[i];
   const brief=(q.s||[]).map(p=>p.t||"").join("").replace(/<[^>]+>/g,"").slice(0,28);
   return `<details class="card rvd" style="margin-top:10px"><summary><b>第 ${q.n} 題</b><span class="rvs">${esc(brief)}…</span><span class="rva">${a==null?"未答":"("+L[a]+")"} → ${q.tag==="送分"?"送分":q.a.map(k=>"("+L[k]+")").join("/")}</span></summary><div class="stem">${stemHTML(q)}</div>
   <div class="opts">${q.o.map((o,k)=>{const c=q.a.includes(k)||q.tag==="送分"?" ok":(a===k?" no":"");return `<div class="opt${c}"><i>(${L[k]})</i><div>${parts(o)}</div></div>`}).join("")}</div>
-  <p class="your">你的答案：${a==null?"未作答":"("+L[a]+")"}・正確答案：${q.tag==="送分"?"一律給分":q.a.map(k=>"("+L[k]+")").join(" 或 ")}</p>${(u=>u?`<a class="btn ghost golink" href="../practice/?s=${u[0]}&c=${encodeURIComponent(u[1])}">到練功房練「${esc(SUBN[u[0]])}・${esc(u[1])}」 ›</a>`:"")(UNITS[EX.meta.id+"#"+q.n])}</details>`}
+  <p class="your">你的答案：${a==null?"未作答":"("+L[a]+")"}・正確答案：${q.tag==="送分"?"一律給分":q.a.map(k=>"("+L[k]+")").join(" 或 ")}</p>${(u=>u?`<a class="btn ghost golink" href="../practice/?s=${u[0]}&c=${encodeURIComponent(u[1])}">到練功房練「${esc(SUBN[u[0]])}・${esc(u[1])}」 ›</a>`:"")(UNITS[EX.meta.id+"#"+q.n])}<button class="flagq" data-i="${i}">這題怪怪的？我要回報</button><div class="fbox"></div></details>`}
 
 /* 錯題重練：一題一題，選了馬上對答案 */
 let DR=null;

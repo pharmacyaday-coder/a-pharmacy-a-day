@@ -883,7 +883,7 @@ function flagQ() {
     if (!why) { $("flagSend").textContent = "請先選一個原因"; return; }
     record({ m: "flag", u: u + 1, c: "接藥｜" + UNITS[u].name, id: `接藥#${u + 1}-${k + 1}`, x: "接藥小遊戲", why, txt: $("flagTxt").value.trim() });
     $("btnFlag").hidden = true;
-    box.innerHTML = `<p class="flag-thanks">已回報，老師會每週檢查，謝謝你！</p>`;
+    box.innerHTML = `<p class="flag-thanks">已回報，老師會盡快檢查，謝謝你！</p>`;
     $("btnNext").focus();
   };
 }
