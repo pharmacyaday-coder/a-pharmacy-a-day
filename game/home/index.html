@@ -20,7 +20,7 @@ h1{margin:8px 0 24px;text-align:center;font-family:"KleeT",sans-serif;font-size:
 nav{display:grid;gap:14px}
 nav a{padding:22px 20px !important}
 nav a b{font-size:19px !important}
-.info{display:flex;flex-direction:column;align-items:center;gap:2px;margin:-10px 0 18px;font-size:13px;color:var(--soft);font-variant-numeric:tabular-nums}.info .row{display:flex;flex-wrap:wrap;justify-content:center}.info small{font-size:.85em;margin-left:1px}.info .r1{flex-wrap:nowrap;white-space:nowrap;font-size:min(13px,3.1vw)}@media(max-width:374px){.info .r1{flex-direction:column;align-items:center;font-size:12px}.info .r1>span::after{content:none!important}}
+.info{display:flex;flex-direction:column;align-items:center;gap:2px;margin:-10px 0 18px;font-size:13px;color:var(--soft);font-variant-numeric:tabular-nums}.info .row{display:flex;flex-wrap:wrap;justify-content:center}.info small{font-size:.85em;margin-left:1px}.info .r1{flex-wrap:nowrap;white-space:nowrap;font-size:min(13px,calc((100vw - 36px)/25.6))}.info .r1>span:not(:last-child)::after{content:"，"!important}
 .info span{white-space:nowrap}
 .info .row>span:not(:last-child)::after{content:"・"}
 .info b{color:var(--a);font-weight:700}
@@ -80,7 +80,7 @@ document.getElementById("share").onclick=async()=>{
   const top=[];
   EXAMS.map(([n,d,sure])=>[n,new Date(d+"T00:00:00"),sure]).filter(([,d])=>d>=today).slice(0,2).forEach(([n,d,sure],i)=>{
     const days=Math.round((d-today)/864e5),md=(d.getMonth()+1)+"/"+d.getDate();
-    top.push(`${i?"":"距"}${n}${sure?"還有":"約"}<b>${days}</b>天<small>(${sure?"考選部公告"+md:"預估"+md})</small>`)});
+    top.push(`${i?"":"距"}${n}${i?"約":"還有"}<b>${days}</b>天<small>(預估${md})</small>`)});
   // 連續學習天數：有作答的日子(接藥小遊戲、練功房、歷屆試題都算)；今天還沒練不會斷，昨天沒練就歸零
   const key=d=>d.getFullYear()+"-"+String(d.getMonth()+1).padStart(2,"0")+"-"+String(d.getDate()).padStart(2,"0");
   const set=new Set();
