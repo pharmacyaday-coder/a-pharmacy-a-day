@@ -206,9 +206,7 @@
     if (!c) return;
     try { history.replaceState(null, "", location.pathname); } catch (e) {}
     if (!KEY_RE.test(c) || c === key()) return;
-    var d = el('<h2>合併紀錄</h2><p>要把這台裝置的練習紀錄，和同步碼 <b>' + fmtKey(c) + '</b> 的裝置合在一起嗎？</p><p class="soft">合併後兩邊的紀錄都會保留，之後打開就會自動同步。</p><button id="asy-yes">合併</button><button class="g" id="asy-x">先不要</button>');
-    d.firstChild.querySelector("#asy-x").onclick = function () { d.remove(); };
-    d.firstChild.querySelector("#asy-yes").onclick = function () { join(c, d.firstChild); };
+    var d = el('<h2>合併中…</h2>'); join(c, d.firstChild);
   }
   if (document.readyState === "loading") document.addEventListener("DOMContentLoaded", fromLink); else fromLink();
 
