@@ -114,6 +114,11 @@ dialog h2{margin:0 0 10px;font-size:19px}
 .seg button[aria-pressed=true]{background:var(--card);color:var(--a);box-shadow:0 2px 6px rgba(0,0,0,.12)}
 .empty{text-align:center;color:var(--soft);padding:20px 0}
 @media(max-width:380px){.stem{font-size:17px}.opt{font-size:16px}}
+.sess{margin:14px 0 4px;padding:12px 14px;border-radius:14px;background:color-mix(in srgb,currentColor 5%,transparent);text-align:left}
+.sess .sh{margin:0 0 6px;font-weight:800}.sess .sr{display:flex;justify-content:space-between;padding:4px 0;font-size:15px}
+.sess .tot{border-top:1px solid color-mix(in srgb,currentColor 18%,transparent);margin-top:4px;padding-top:8px;font-weight:800}
+.sess .sn{margin:6px 0 0;font-size:13px;opacity:.7}
+.golink{display:block;text-align:center;text-decoration:none;margin-top:10px}
 </style>
 </head>
 <body>
@@ -130,7 +135,9 @@ const REPORT_URL="https://script.google.com/macros/s/AKfycbx_n9Qw4utyxNJ2COu54wX
 const DEV=(()=>{let d=ls.get("aphar_dev","");if(!/^[a-z0-9]{4}$/.test(d)){d=Math.random().toString(36).slice(2,6).padEnd(4,"0");ls.set("aphar_dev",d)}return d})();
 function record(r){r.stu=ls.get("aphar_stu","")||("未命名-"+DEV);r.t=new Date().toISOString();r.src="歷屆實戰";try{if(r.m==="quiz"||r.m==="sort"){const D=new Date(),k=D.getFullYear()+"-"+String(D.getMonth()+1).padStart(2,"0")+"-"+String(D.getDate()).padStart(2,"0");let a=JSON.parse(localStorage.getItem("aphar_days")||"[]");if(!Array.isArray(a))a=[];if(!a.includes(k)){a.push(k);a=a.slice(-400);localStorage.setItem("aphar_days",JSON.stringify(a))}}}catch(e){}if(!REPORT_URL)return;const body=JSON.stringify(r);try{if(!(navigator.sendBeacon&&navigator.sendBeacon(REPORT_URL,body)))fetch(REPORT_URL,{method:"POST",mode:"no-cors",body})}catch(e){}}
 
-let INDEX=[],EX=null,ST=null,cur=0,tick=null,view=null;
+let INDEX=[],EX=null,ST=null,cur=0,tick=null,view=null,UNITS={};
+fetch("data/units.json").then(r=>r.json()).then(x=>UNITS=x).catch(()=>{});
+const SUBN={yl:"藥理藥化",sy:"生藥",zy:"中藥",yj:"藥劑",bp:"生物藥劑"};
 const BEST=()=>ls.get("aphar_exam_best",{});
 const yearLabel=y=>{const [a,b]=y.split("-");return `${a}年第${b==="1"?"一":"二"}次`};
 const examName=m=>`${yearLabel(m.year)} ${PAPERS[m.paper].name}`;
@@ -169,9 +176,10 @@ async function load(id){if(EX&&EX.meta.id===id)return EX;const r=await fetch("da
 
 /* 考前說明 */
 async function open(id){const m=INDEX.find(x=>x.id===id);await load(id);setP(m.paper);view="intro";
-  const prog=ls.get("aphar_exam_prog_"+id,null),last=ls.get("aphar_exam_last_"+id,null);
+  let prog=ls.get("aphar_exam_prog_"+id,null),last=ls.get("aphar_exam_last_"+id,null);
+  if(prog){if(!prog.end)prog.end=Date.now()+prog.left*1000;prog.left=(prog.end-Date.now())/1000;if(prog.left<=0){ST=prog;ST.left=0;submit(true);return}}
   app.innerHTML=topbar(PAPERS[m.paper].name)+`<header><p class="eyebrow">${esc(PAPERS[m.paper].sub)}</p><h1>${esc(examName(m))}</h1></header>
-  <div class="card"><ul class="rules"><li>共 80 題，考試時間 ${esc(m.time)}，時間到自動交卷。</li><li>可以跳題、改答案，也可以先「標記」再回來看。</li><li>題目標「(送分)」的，考選部一律給分；標「(可選兩項)」的，選到其中任一個就算對。</li><li>離開頁面時計時會暫停，回來可以接著作答。</li></ul>
+  <div class="card"><ul class="rules"><li>共 80 題，考試時間 ${esc(m.time)}，時間到自動交卷。</li><li>可以跳題、改答案，也可以先「標記」再回來看。</li><li>題目標「(送分)」的，考選部一律給分；標「(可選兩項)」的，選到其中任一個就算對。</li><li>按下開始後就一直計時，離開頁面也不會暫停；時間到會自動交卷。</li></ul>
   ${prog?`<button class="btn" id="go">繼續作答(剩 ${fmt(prog.left)})</button><button class="btn ghost" id="restart">放棄這次，重新開始</button>`:`<button class="btn" id="go">開始作答</button>`}
   ${last?`<button class="btn ghost" id="lastrv">看上次的成績與檢討</button>`:""}</div>
   <p class="note">答案依考選部${esc(m.src)}。</p>`;
@@ -183,12 +191,13 @@ async function open(id){const m=INDEX.find(x=>x.id===id);await load(id);setP(m.p
 /* 作答 */
 function start(id,fresh){const m=EX.meta;
   ST=fresh?{id,ans:Array(80).fill(null),flag:Array(80).fill(false),left:secOf(m.time),used:0,sid:Date.now().toString(36)}:ls.get("aphar_exam_prog_"+id);
+  if(!ST.end)ST.end=Date.now()+ST.left*1000;ST.lim=ST.lim||secOf(m.time);
   if(fresh)record({m:"start",c:examName(m),sid:ST.sid});
   cur=ST.cur||0;save();view="exam";renderQ();run()}
 function save(){ST.cur=cur;ls.set("aphar_exam_prog_"+ST.id,ST)}
-function run(){stop();let lastT=Date.now();tick=setInterval(()=>{const now=Date.now(),dt=(now-lastT)/1000;lastT=now;if(document.hidden)return;ST.left-=dt;ST.used+=dt;
+function run(){stop();tick=setInterval(()=>{const now=Date.now();ST.left=(ST.end-now)/1000;ST.used=Math.min(ST.lim,ST.lim-ST.left);
   const c=$("clock");if(c){c.textContent=fmt(ST.left);c.classList.toggle("low",ST.left<300)}
-  if(Math.floor(ST.used)%5===0)save();if(ST.left<=0){submit(true)}},500)}
+  if(Math.floor(ST.used)%5===0)save();if(ST.left<=0){ST.left=0;submit(true)}},500)}
 function stop(){if(tick)clearInterval(tick);tick=null}
 document.addEventListener("visibilitychange",()=>{if(view==="exam"&&ST)save()});
 addEventListener("pagehide",()=>{if(view==="exam"&&ST)save()});
@@ -221,13 +230,19 @@ function confirmSubmit(){const blank=ST.ans.filter(x=>x==null).length,fl=ST.flag
   <button class="btn" id="yes">交卷</button><button class="btn ghost" id="no">繼續作答</button>`;
   document.body.appendChild(d);d.showModal();
   d.querySelector("#yes").onclick=()=>{d.close();d.remove();submit(false)};d.querySelector("#no").onclick=()=>{d.close();d.remove()};d.addEventListener("close",()=>d.remove())}
-function submit(timeup){stop();const m=EX.meta,right=scoreOf(ST.ans);const score=Math.round(right*1.25*100)/100;
+function submit(timeup){stop();if(ST.end&&ST.lim){ST.left=Math.max(0,(ST.end-Date.now())/1000);ST.used=ST.lim-ST.left}const m=EX.meta,right=scoreOf(ST.ans);const score=Math.round(right*1.25*100)/100;
   const res={id:ST.id,ans:ST.ans,right,score,used:Math.round(ST.used),timeup,at:Date.now()};
   ls.set("aphar_exam_last_"+ST.id,res);ls.del("aphar_exam_prog_"+ST.id);
   const b=BEST();const o=b[ST.id]||{best:0,n:0};o.best=Math.max(o.best,score);o.n++;o.last=score;b[ST.id]=o;ls.set("aphar_exam_best",b);
   record({m:"exam",c:examName(m),right,score,blank:ST.ans.filter(x=>x==null).length,dur:res.used,timeup:!!timeup,sid:ST.sid});
   try{const sid=ST.sid,nm="歷屆試題｜"+examName(m);EX.q.forEach((q,i)=>{const a=ST.ans[i];record({m:"quiz",c:nm,id:m.id+"#"+q.n,x:m.year,ok:q.tag==="送分"||isRight(q,a),pick:a==null?"未答":L[a],n:q.n,sid})})}catch(e){}
   ST=null;result(res,false,timeup)}
+
+/* 同一次國考三科成績：各科取最近一次交卷的分數 */
+function sessionHTML(y){const b=BEST();const rows=[1,2,3].map(p=>{const id=y+"_"+p,o=b[id];return {p,ok:INDEX.some(x=>x.id===id),s:o?(o.last??o.best):null}});
+  const done=rows.filter(r=>r.s!=null),tot=Math.round(done.reduce((a,r)=>a+r.s,0)*100)/100;
+  return `<div class="sess"><p class="sh">${esc(yearLabel(y))} 三科成績</p>${rows.map(r=>`<div class="sr"><span>${PAPERS[r.p].name}</span><b>${r.s==null?(r.ok?"未作答":"—"):r.s+" 分"}</b></div>`).join("")}
+  <div class="sr tot"><span>總分${done.length<3?`(已作答 ${done.length} 科)`:""}</span><b>${tot} 分</b></div>${done.length===3?`<div class="sr"><span>平均</span><b>${Math.round(tot/3*100)/100} 分</b></div>`:""}<p class="sn">各科以最近一次交卷的分數計算</p></div>`}
 
 /* 成績與檢討 */
 let RV={res:null,mode:"wrong"};
@@ -236,8 +251,8 @@ function result(res,old,timeup){setP(EX.meta.paper);view="result";RV.res=res;con
   app.innerHTML=topbar(PAPERS[m.paper].name)+`<header><p class="eyebrow">${old?"上次成績":"成績"}</p><h1>${esc(examName(m))}</h1></header>
   <div class="card">${timeup?`<p class="sub" style="margin:0 0 8px;color:var(--no);font-weight:700">時間到，已自動交卷</p>`:""}
   <div class="big">${res.score}</div><p class="sub">分(每題1.25分)</p>
-  <div class="kpis"><div class="kpi"><b>${res.right}</b><span>答對</span></div><div class="kpi"><b>${wrong-blank}</b><span>答錯</span></div><div class="kpi"><b>${blank}</b><span>未答</span></div></div>
-  <p class="sub">作答時間 ${fmt(res.used)}</p>
+  <div class="kpis"><div class="kpi"><b>${res.right}</b><span>答對</span></div><div class="kpi"><b>${EX.q.filter((q,i)=>res.ans[i]!=null&&!(q.tag==="送分"||isRight(q,res.ans[i]))).length}</b><span>答錯</span></div><div class="kpi"><b>${blank}</b><span>未答</span></div></div>
+  <p class="sub">作答時間 ${fmt(res.used)}</p>${sessionHTML(m.year)}
   <button class="btn" id="redo" ${wrong?"":"disabled"}>錯題重練(${wrong}題)</button><button class="btn ghost" id="again">整份重新作答</button></div>
   <div class="seg" role="group" aria-label="檢討"><button data-v="wrong">錯題</button><button data-v="flag">未答</button><button data-v="all">全部題目</button></div>
   <p class="sub" style="margin:10px 2px 0">點題目可展開看完整題目和選項</p><div id="rvlist"></div><p class="note">答案依考選部${esc(m.src)}。</p>`;
@@ -252,7 +267,7 @@ function reviewCard(i,a){const q=EX.q[i];
   const brief=(q.s||[]).map(p=>p.t||"").join("").replace(/<[^>]+>/g,"").slice(0,28);
   return `<details class="card rvd" style="margin-top:10px"><summary><b>第 ${q.n} 題</b><span class="rvs">${esc(brief)}…</span><span class="rva">${a==null?"未答":"("+L[a]+")"} → ${q.tag==="送分"?"送分":q.a.map(k=>"("+L[k]+")").join("/")}</span></summary><div class="stem">${stemHTML(q)}</div>
   <div class="opts">${q.o.map((o,k)=>{const c=q.a.includes(k)||q.tag==="送分"?" ok":(a===k?" no":"");return `<div class="opt${c}"><i>(${L[k]})</i><div>${parts(o)}</div></div>`}).join("")}</div>
-  <p class="your">你的答案：${a==null?"未作答":"("+L[a]+")"}・正確答案：${q.tag==="送分"?"一律給分":q.a.map(k=>"("+L[k]+")").join(" 或 ")}</p></details>`}
+  <p class="your">你的答案：${a==null?"未作答":"("+L[a]+")"}・正確答案：${q.tag==="送分"?"一律給分":q.a.map(k=>"("+L[k]+")").join(" 或 ")}</p>${(u=>u?`<a class="btn ghost golink" href="../practice/?s=${u[0]}&c=${encodeURIComponent(u[1])}">到練功房練「${esc(SUBN[u[0]])}・${esc(u[1])}」 ›</a>`:"")(UNITS[EX.meta.id+"#"+q.n])}</details>`}
 
 /* 錯題重練：一題一題，選了馬上對答案 */
 let DR=null;
