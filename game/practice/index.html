@@ -371,7 +371,7 @@ function show(){
   }
   const q=queue[i];
   if(view==="quiz"){
-    c.innerHTML=`<div class="qn"><span>${esc(chap)}，第${i+1}題，共${queue.length}題</span><span class="tag">${esc(yearLabel(q.x))}</span></div>${(q.ctx||[]).map(t=>`<p class="pre ctx">${fx(t)}</p>`).join("")}<p class="q">${fx(q.q)}</p>${q.p.map(t=>`<p class="pre">${fx(t)}</p>`).join("")}${q.img&&q.img.length?`<div class="qimgs">${q.img.map(u=>`<img src="${esc(u)}" alt="題目附圖">`).join("")}</div>`:""}<div class="opts">${q.o.map((t,k)=>`<button class="opt" data-k="${k}"><i>(${"ABCD"[k]})</i><span>${q.oi&&q.oi[k]?`<img class="oimg" src="${esc(q.oi[k])}" alt="選項${"ABCD"[k]}圖">`:fx(t)}</span></button>`).join("")}</div><button class="flag" id="flag">這題怪怪的？我要回報</button><div id="flagbox"></div><div id="fbx"></div>`;
+    c.innerHTML=`<div class="qn"><span>${esc(chap)}，第${i+1}題，共${queue.length}題</span><span class="tag">${esc(yearLabel(q.x))}</span></div>${(q.ctx||[]).map(t=>`<p class="pre ctx">${fx(t)}</p>`).join("")}<p class="q">${fx(q.q)}</p>${q.p.map(t=>`<p class="pre">${fx(t)}</p>`).join("")}${q.img&&q.img.length?`<div class="qimgs">${q.img.map(u=>`<img src="${esc(u)}" alt="題目附圖">`).join("")}</div>`:""}<div class="opts">${q.o.map((t,k)=>`<button class="opt" data-k="${k}"><i>(${"ABCD"[k]})</i><span>${q.oi&&q.oi[k]?`<img class="oimg" src="${esc(q.oi[k])}" alt="選項${"ABCD"[k]}圖">`+(t?`<br>${fx(t)}`:""):fx(t)}</span></button>`).join("")}</div><button class="flag" id="flag">這題怪怪的？我要回報</button><div id="flagbox"></div><div id="fbx"></div>`;
     $("flag").onclick=()=>flagQ(q);
   }else{
     c.innerHTML=`<div class="qn"><span>第${i+1}個，共${queue.length}個，它屬於哪一類？</span></div><p class="item">${esc(q.n)}</p><p class="sub">${esc(q.s)}</p><div class="opts three">${CATS.map((t,k)=>`<button class="opt" data-k="${k}">${t}</button>`).join("")}</div><div id="fbx"></div>`;
@@ -390,8 +390,8 @@ function flagQ(q){
 }
 function pick(k){
   if(answered)return;answered=true;
-  const q=queue[i],right=view==="quiz"?q.a:q.c,good=k===right;
-  $("card").querySelectorAll(".opt").forEach((b,j)=>{b.disabled=true;if(j===right)b.classList.add("ok");else if(j===k)b.classList.add("no")});
+  const q=queue[i],right=view==="quiz"?q.a:q.c,alt=view==="quiz"&&q.aa?q.aa:[],good=k===right||alt.includes(k);
+  $("card").querySelectorAll(".opt").forEach((b,j)=>{b.disabled=true;if(j===right||alt.includes(j))b.classList.add("ok");else if(j===k)b.classList.add("no")});
   const retry=res[i]!==undefined;res[i]=good;
   const ms=Date.now()-qT;sfx(good);
   if(view==="quiz")record({m:"quiz",c:chap,id:q.id,x:q.x,ok:good,pick:"ABCD"[k],ms,n:i+1});else record({m:"sort",c:"分類點選",id:q.n,ok:good,pick:CATS[k],ms,n:i+1});
@@ -402,12 +402,12 @@ function pick(k){
 }
 function showAnswer(k,wnote,again){
   answered=true;
-  const q=queue[i],right=view==="quiz"?q.a:q.c,good=k===right;
-  if(again)$("card").querySelectorAll(".opt").forEach((b,j)=>{b.disabled=true;if(j===right)b.classList.add("ok");else if(j===k)b.classList.add("no")});
+  const q=queue[i],right=view==="quiz"?q.a:q.c,alt=view==="quiz"&&q.aa?q.aa:[],good=k===right||alt.includes(k);
+  if(again)$("card").querySelectorAll(".opt").forEach((b,j)=>{b.disabled=true;if(j===right||alt.includes(j))b.classList.add("ok");else if(j===k)b.classList.add("no")});
   const left=Array.from({length:queue.length},(_,j)=>j).filter(j=>res[j]===undefined&&j!==i);
   const nextTo=i+1<queue.length?i+1:(left.length?left[0]:queue.length);
   const nxt=i+1<queue.length?"下一題":(left.length?`還有${left.length}題沒寫，前往第${left[0]+1}題`:"看結果");
-  const ans=view==="quiz"?`正確答案(${"ABCD"[right]})`:`正確答案：${CATS[right]}`;
+  const ans=view==="quiz"?`正確答案(${[right,...alt].sort().map(j=>"ABCD"[j]).join(")或(")})`:`正確答案：${CATS[right]}`;
   const exp=view==="quiz"?(q.e.length?q.e.map(t=>`<p>${fx(t)}</p>`).join(""):""):`<p>${esc(q.e)}</p>`;
   $("fbx").innerHTML=`<div class="fb ${good?"ok":"no"}"><strong>${good?(!again&&combo>1?`答對了！${combo}連擊`:"答對了！"):"答錯了"}</strong>${ans}。${exp}${wnote?`<p class="thanks" style="margin-top:6px">${wnote}</p>`:""}</div><button class="next" id="nx">${nxt}</button>`;
   tray(queue.length);

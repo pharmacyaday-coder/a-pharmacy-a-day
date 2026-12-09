@@ -4,10 +4,10 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <meta name="robots" content="noindex">
-<title>歷屆實戰</title>
+<title>歷屆試題</title>
 <meta name="description" content="藥師國考一階歷屆整份考卷，限時作答，完全比照國考。">
 <style>
-/* 歷屆實戰：整份歷屆考卷限時作答，風格沿用隨手練(淺灰底、白卡片、科目色) */
+/* 歷屆試題：整份歷屆考卷限時作答，風格沿用隨手練(淺灰底、白卡片、科目色) */
 :root{color-scheme:light dark;
   --a:#b86b3c;
   --bg:light-dark(color-mix(in srgb,var(--a) 8%,#f7f7f9),color-mix(in srgb,var(--a) 12%,#000));
@@ -149,7 +149,7 @@ function bindTop(fn){const b=$("back");if(b)b.onclick=fn;themeBtn()}
 /* 首頁：選考卷 */
 function home(){stop();setP(null);view="home";
   const cnt=p=>INDEX.filter(m=>m.paper==p).length;
-  app.innerHTML=topbar("學習站")+`<header><p class="eyebrow">A'phar 練功房</p><h1>歷屆實戰</h1><p class="lead">整份歷屆考卷限時作答，完全比照國考</p>
+  app.innerHTML=topbar("學習站")+`<header><p class="eyebrow">A'phar 練功房</p><h1>歷屆試題</h1><p class="lead">整份歷屆考卷限時作答，完全比照國考</p>
   <label class="who" for="stu">我是 <input id="stu" placeholder="你的名字" maxlength="20"> 藥師</label></header>
   <div class="list">${[1,2,3].map(p=>{const n=cnt(p);return `<button class="pick p${p}" data-p="${p}" ${n?"":"disabled"}><b>${PAPERS[p].name}</b><span>${PAPERS[p].sub}</span><span>${n?`共 ${n} 份考卷・每份80題`:"考卷準備中"}</span></button>`}).join("")}</div>
   <p class="note">題目與答案依考選部公布之試題及更正答案。</p>`;
@@ -226,7 +226,7 @@ function submit(timeup){stop();const m=EX.meta,right=scoreOf(ST.ans);const score
   ls.set("aphar_exam_last_"+ST.id,res);ls.del("aphar_exam_prog_"+ST.id);
   const b=BEST();const o=b[ST.id]||{best:0,n:0};o.best=Math.max(o.best,score);o.n++;o.last=score;b[ST.id]=o;ls.set("aphar_exam_best",b);
   record({m:"exam",c:examName(m),right,score,blank:ST.ans.filter(x=>x==null).length,dur:res.used,timeup:!!timeup,sid:ST.sid});
-  try{const sid=ST.sid,nm="歷屆實戰｜"+examName(m);EX.q.forEach((q,i)=>{const a=ST.ans[i];record({m:"quiz",c:nm,id:m.id+"#"+q.n,x:m.year,ok:q.tag==="送分"||isRight(q,a),pick:a==null?"未答":L[a],n:q.n,sid})})}catch(e){}
+  try{const sid=ST.sid,nm="歷屆試題｜"+examName(m);EX.q.forEach((q,i)=>{const a=ST.ans[i];record({m:"quiz",c:nm,id:m.id+"#"+q.n,x:m.year,ok:q.tag==="送分"||isRight(q,a),pick:a==null?"未答":L[a],n:q.n,sid})})}catch(e){}
   ST=null;result(res,false,timeup)}
 
 /* 成績與檢討 */
