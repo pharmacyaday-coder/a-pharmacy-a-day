@@ -126,44 +126,79 @@
     ".asy input{width:100%;min-height:48px;border-radius:14px;border:2px solid #eadfd6;padding:0 14px;font:800 22px ui-monospace,Menlo,monospace;letter-spacing:.08em;text-transform:uppercase;text-align:center}" +
     ".asy .ok{color:#3a9a5b;font-weight:700}.asy .no{color:#d9534f;font-weight:700}";
   function el(html) { var st = document.getElementById("asy-css"); if (!st) { st = document.createElement("style"); st.id = "asy-css"; st.textContent = css; document.head.appendChild(st); } var d = document.createElement("div"); d.className = "asy-bg"; d.innerHTML = '<div class="asy" role="dialog" aria-modal="true">' + html + "</div>"; d.onclick = function (e) { if (e.target === d) d.remove(); }; document.body.appendChild(d); return d; }
-  function loadQR(cb) { if (window.qrcode) return cb(); var s = document.createElement("script"); s.src = new URL("qrcode.min.js", ME).href; s.onload = cb; document.head.appendChild(s); }
+  function loadJS(f, cb) { var g = f === "qrcode.min.js" ? "qrcode" : "jsQR"; if (window[g]) return cb(); var s = document.createElement("script"); s.src = new URL(f, ME).href; s.onload = cb; document.head.appendChild(s); }
   function qrImg(text) { var q = qrcode(0, "M"); q.addData(text); q.make(); return q.createDataURL(6, 2); }
   function link(k) { return new URL("home/?sync=" + k, ME).href; }
   function when() { var t = +lsGet(AT_K); if (!t) return "還沒同步過"; var m = Math.round((Date.now() - t) / 60000); return m < 1 ? "剛剛同步過" : m < 60 ? m + " 分鐘前同步過" : Math.round(m / 60) + " 小時前同步過"; }
 
-  function join(k, box) {
+  function join(k, box, quiet) {
     lsSet(KEY_K, k);
     box.innerHTML = '<h2>合併中…</h2><p class="soft">正在把紀錄合在一起，請稍等。</p>';
-    syncNow().then(function () { box.innerHTML = '<h2 class="ok">合併完成！</h2><p>這台裝置已經和其他裝置合併紀錄。之後每次打開都會自動同步，不用再做任何事。</p><button id="asy-done">好</button>'; box.querySelector("#asy-done").onclick = function () { location.reload(); }; });
+    syncNow().then(function () { box.innerHTML = '<h2 class="ok">✓ 合併完成！</h2><p>兩台裝置的紀錄已經合在一起。之後每次打開都會自動同步，不用再做任何事。</p><button id="asy-done">好</button>'; box.querySelector("#asy-done").onclick = function () { location.reload(); }; });
   }
+  function codeFrom(text) { // QR 內容可能是同步連結或同步碼
+    var t = String(text || ""), m = /[?&]sync=([A-Za-z0-9-]+)/.exec(t);
+    var c = cleanKey(m ? m[1] : t);
+    return KEY_RE.test(c) ? c : null;
+  }
+  var poll = null;
+  function closeAll(d) { if (poll) { clearInterval(poll); poll = null; } stopCam(); d.remove(); }
   function panel() {
-    var k = key(), d;
-    if (!k) {
-      d = el('<h2>跨裝置同步</h2><p>讓手機、平板、電腦的練習紀錄合在一起。<b>配對一次</b>之後，每次打開都會自動同步。</p><p class="soft">不需要帳號，也不會上傳你的名字或任何個人資料。</p>' +
-        '<button id="asy-new">這是第一台：產生同步碼</button><button class="g" id="asy-in">我已經有同步碼</button><button class="g" id="asy-x">關閉</button>');
-      var box = d.firstChild;
-      box.querySelector("#asy-x").onclick = function () { d.remove(); };
-      box.querySelector("#asy-new").onclick = function () { lsSet(KEY_K, newKey()); push(false); lsSet(AT_K, String(Date.now())); d.remove(); panel(); };
-      box.querySelector("#asy-in").onclick = function () { enter(box); };
-      return;
-    }
-    d = el('<h2>跨裝置同步</h2><p>用另一台裝置的相機掃這個 QR code，或在另一台的學習站按「跨裝置同步」→「我已經有同步碼」，輸入下面這組碼。</p>' +
-      '<div class="qr" id="asy-qr"></div><div class="code">' + fmtKey(k) + '</div><p class="soft" id="asy-at">' + when() + '</p>' +
-      '<button id="asy-now">立即同步</button><button class="g" id="asy-x">關閉</button><button class="g" id="asy-off" style="font-weight:600">這台裝置停止同步</button>');
-    var b2 = d.firstChild;
-    loadQR(function () { b2.querySelector("#asy-qr").innerHTML = '<img alt="同步 QR code" src="' + qrImg(link(k)) + '">'; });
-    b2.querySelector("#asy-x").onclick = function () { d.remove(); };
-    b2.querySelector("#asy-now").onclick = function (e) { e.target.textContent = "同步中…"; syncNow().then(function (c) { e.target.textContent = "立即同步"; b2.querySelector("#asy-at").textContent = when() + (c ? "，已合併新的紀錄" : "，紀錄已是最新"); if (c && window.APHAR_SYNC_RELOAD) location.reload(); }); };
-    b2.querySelector("#asy-off").onclick = function (e) {
+    var k = key();
+    if (!k) { k = newKey(); lsSet(KEY_K, k); push(false); lsSet(AT_K, String(Date.now())); }
+    var d = el('<h2>跨裝置同步</h2><p>在另一台裝置打開學習站，按「跨裝置同步」→「掃描另一台」，對準下面的 QR code，兩台的紀錄就會自動合併。</p>' +
+      '<div class="qr" id="asy-qr"></div><div class="code">' + fmtKey(k) + '</div><p class="soft" id="asy-at" style="text-align:center">' + when() + '</p>' +
+      '<button id="asy-scan">📷 掃描另一台</button><button class="g" id="asy-in">輸入同步碼</button><button class="g" id="asy-x">關閉</button>' +
+      '<p class="soft" style="text-align:center;margin-top:12px">不需要帳號，也不會上傳你的名字或任何個人資料。<br><a href="#" id="asy-off" style="color:inherit">這台裝置停止同步</a></p>');
+    var box = d.firstChild;
+    loadJS("qrcode.min.js", function () { var q = box.querySelector("#asy-qr"); if (q) q.innerHTML = '<img alt="同步 QR code" src="' + qrImg(link(k)) + '">'; });
+    box.querySelector("#asy-x").onclick = function () { closeAll(d); if (window.APHAR_SYNC_RELOAD && box.dataset.changed) location.reload(); };
+    d.onclick = function (e) { if (e.target === d) box.querySelector("#asy-x").onclick(); };
+    box.querySelector("#asy-scan").onclick = function () { scan(box, d); };
+    box.querySelector("#asy-in").onclick = function () { enter(box); };
+    box.querySelector("#asy-off").onclick = function (e) {
+      e.preventDefault();
       if (!e.target.dataset.sure) { e.target.dataset.sure = 1; e.target.textContent = "再按一次確認(這台的紀錄會留著)"; return; }
       try { fetch(SYNC_URL, { method: "POST", mode: "no-cors", body: JSON.stringify({ k: k, d: dev(), a: "del" }) }); } catch (x) {}
-      lsDel(KEY_K); lsDel(AT_K); d.remove();
+      lsDel(KEY_K); lsDel(AT_K); closeAll(d);
     };
+    // 面板開著時，另一台一掃完，這台也馬上合併
+    poll = setInterval(function () { pull().then(function (c) { var at = box.querySelector("#asy-at"); if (!at) return; if (c) { box.dataset.changed = 1; at.innerHTML = '<span class="ok">✓ 已合併另一台的紀錄</span>'; } else if (!box.dataset.changed) at.textContent = when(); }, function () {}); }, 5000);
+  }
+  /* 在學習站裡直接開相機掃描(iPhone 加到主畫面也能用，不會跳到 Safari) */
+  var cam = null;
+  function stopCam() { if (cam) { cam.getTracks().forEach(function (t) { t.stop(); }); cam = null; } }
+  function scan(box, d) {
+    box.innerHTML = '<h2>掃描另一台的 QR code</h2><p class="soft">把另一台「跨裝置同步」畫面上的 QR code 放進框裡。</p>' +
+      '<div style="position:relative;border-radius:16px;overflow:hidden;background:#000;aspect-ratio:1"><video id="asy-v" playsinline muted autoplay style="width:100%;height:100%;object-fit:cover"></video></div>' +
+      '<p class="no" id="asy-err" hidden></p><button class="g" id="asy-in">改成輸入同步碼</button><button class="g" id="asy-x">取消</button>';
+    box.querySelector("#asy-x").onclick = function () { closeAll(d); };
+    box.querySelector("#asy-in").onclick = function () { stopCam(); enter(box); };
+    var err = function (m) { var e = box.querySelector("#asy-err"); if (e) { e.hidden = false; e.textContent = m; } };
+    if (!navigator.mediaDevices || !navigator.mediaDevices.getUserMedia) { err("這個瀏覽器沒辦法開相機，請改用「輸入同步碼」。"); return; }
+    loadJS("jsqr.min.js", function () {
+      navigator.mediaDevices.getUserMedia({ video: { facingMode: "environment" }, audio: false }).then(function (st) {
+        cam = st; var v = box.querySelector("#asy-v"); if (!v) { stopCam(); return; }
+        v.srcObject = st; v.play && v.play();
+        var cv = document.createElement("canvas"), cx = cv.getContext("2d", { willReadFrequently: true });
+        (function tick() {
+          if (!cam) return;
+          if (v.readyState >= 2 && v.videoWidth) {
+            var w = Math.min(640, v.videoWidth), h = Math.round(v.videoHeight * w / v.videoWidth);
+            cv.width = w; cv.height = h; cx.drawImage(v, 0, 0, w, h);
+            var r = window.jsQR(cx.getImageData(0, 0, w, h).data, w, h, { inversionAttempts: "dontInvert" });
+            var c = r && codeFrom(r.data);
+            if (c) { stopCam(); if (c === key()) { box.innerHTML = '<h2 class="ok">✓ 已經是同一組</h2><p>這兩台已經配對好了，紀錄會自動同步。</p><button id="asy-done">好</button>'; box.querySelector("#asy-done").onclick = function () { closeAll(d); }; } else join(c, box); return; }
+          }
+          requestAnimationFrame(tick);
+        })();
+      }, function () { err("沒有取得相機權限。可以在瀏覽器設定允許相機，或改用「輸入同步碼」。"); });
+    });
   }
   function enter(box) {
-    box.innerHTML = '<h2>輸入同步碼</h2><p>在第一台裝置的學習站按「跨裝置同步」，就會看到同步碼。</p><input id="asy-code" inputmode="text" autocomplete="off" maxlength="11" placeholder="XXXXX-XXXXX"><p class="no" id="asy-err" hidden>同步碼是 10 個英文字母或數字，請再確認一次。</p><button id="asy-go">合併</button><button class="g" id="asy-x">取消</button>';
-    box.querySelector("#asy-x").onclick = function () { box.parentNode.remove(); };
-    box.querySelector("#asy-go").onclick = function () { var c = cleanKey(box.querySelector("#asy-code").value); if (!KEY_RE.test(c)) { box.querySelector("#asy-err").hidden = false; return; } join(c, box); };
+    box.innerHTML = '<h2>輸入同步碼</h2><p>在另一台裝置的學習站按「跨裝置同步」，就會看到 10 碼的同步碼。</p><input id="asy-code" inputmode="text" autocomplete="off" autocapitalize="characters" maxlength="11" placeholder="XXXXX-XXXXX"><p class="no" id="asy-err" hidden>同步碼是 10 個英文字母或數字，請再確認一次。</p><button id="asy-go">合併</button><button class="g" id="asy-x">取消</button>';
+    box.querySelector("#asy-x").onclick = function () { closeAll(box.parentNode); };
+    box.querySelector("#asy-go").onclick = function () { var c = codeFrom(box.querySelector("#asy-code").value); if (!c) { box.querySelector("#asy-err").hidden = false; return; } if (c === key()) { box.parentNode.remove(); return; } join(c, box); };
   }
   /* 掃 QR code 開進來：?sync=XXXXXXXXXX，按一下就合併 */
   function fromLink() {
