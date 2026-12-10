@@ -309,5 +309,5 @@ function themeBtn(){const KEY="aphar_theme",root=document.documentElement,btn=$(
 fetch("data/index.json").then(r=>r.json()).then(x=>{INDEX=x;home()}).catch(()=>{app.innerHTML=`<p class="empty">題庫載入失敗，請重新整理頁面。</p>`});
 </script>
 <script src="../sync.js"></script><script>document.addEventListener("aphar-synced",e=>{if(e.detail.changed&&(view==="home"||view==="years"))location.reload()})</script>
-</body>
+<script src="../zoom.js"></script></body>
 </html>
