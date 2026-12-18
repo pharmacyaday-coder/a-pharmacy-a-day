@@ -123,12 +123,9 @@
   }
   if (LOCK && !PASS) showLock();
 
-  /* 4. 防複製 */
+  /* 4. 防列印、防截圖(右鍵與複製開放，方便學生查藥名) */
   var css = document.createElement("style");
   css.textContent =
-    "html body{-webkit-user-select:none;user-select:none;-webkit-touch-callout:none}" +
-    "input,textarea,select,[contenteditable],[contenteditable] *{-webkit-user-select:text!important;user-select:text!important;-webkit-touch-callout:default!important}" +
-    "img,svg,canvas{-webkit-user-drag:none;user-drag:none}" +
     "html.ap-blur body>*:not(#ap-lock){filter:blur(18px)!important;transition:none!important}" +
     "#ap-lock{position:fixed;inset:0;z-index:2147483647;background:#f6efe8;display:flex;align-items:center;justify-content:center;text-align:center;padding:24px;font:17px/1.7 system-ui,sans-serif;color:#4a3b33}" +
     "#ap-lock b{display:block;font-size:24px;margin-bottom:10px;color:#b06d4c}#ap-lock p{margin:4px 0}#ap-lock .s{font-size:14px;color:#8a7a70;margin-top:12px}" +
@@ -137,15 +134,12 @@
   (document.head || document.documentElement).appendChild(css);
 
   function editable(t) { return t && t.closest && t.closest("input,textarea,select,[contenteditable]"); }
-  ["contextmenu", "dragstart", "selectstart", "copy", "cut"].forEach(function (ev) {
-    document.addEventListener(ev, function (e) { if (!editable(e.target)) e.preventDefault(); }, true);
-  });
   var html = document.documentElement, blurT = 0;
   function blurFor(ms) { html.classList.add("ap-blur"); clearTimeout(blurT); if (ms) blurT = setTimeout(function () { html.classList.remove("ap-blur"); }, ms); }
   function unblur() { clearTimeout(blurT); html.classList.remove("ap-blur"); }
   document.addEventListener("keydown", function (e) {
     var k = (e.key || "").toLowerCase(), mod = e.ctrlKey || e.metaKey;
-    if (e.key === "F12" || (mod && e.shiftKey && /^[ijc]$/.test(k)) || (mod && /^[supa]$/.test(k) && !editable(e.target)) || (mod && /^[cx]$/.test(k) && !editable(e.target))) { e.preventDefault(); e.stopPropagation(); }
+    if (e.key === "F12" || (mod && e.shiftKey && /^[ijc]$/.test(k)) || (mod && /^[sup]$/.test(k) && !editable(e.target))) { e.preventDefault(); e.stopPropagation(); }
     if (e.metaKey && e.shiftKey) blurFor(4000);              /* Mac 截圖快捷鍵 */
     if (e.key === "Meta" || e.key === "OS") blurFor(1500);  /* Windows 鍵(Win+Shift+S) */
     if (k === "printscreen") blurFor(2500);
