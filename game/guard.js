@@ -11,13 +11,14 @@
     set: function (k, v) { try { localStorage.setItem(k, JSON.stringify(v)); } catch (e) {} }
   };
 
-  /* 1. 專屬連結：#k=通行碼 → 記住後從網址列拿掉 */
+  /* 1. 專屬連結：#k=通行碼 → 記在這台裝置，網址列保留通行碼 */
   try {
     var m = /(^#|&)k=([A-Za-z0-9]{6,40})/.exec(location.hash);
     if (m) {
       ls.set(PK, m[2]);
-      var rest = location.hash.slice(1).split("&").filter(function (p) { return p.indexOf("k=") !== 0; }).join("&");
-      history.replaceState(history.state, "", location.pathname + location.search + (rest ? "#" + rest : ""));
+    } else if (!location.hash && ls.get(PK)) {
+      /* 網址保留通行碼：從 LINE 改用其他瀏覽器開啟時，通行碼會跟著過去 */
+      history.replaceState(history.state, "", location.pathname + location.search + "#k=" + ls.get(PK));
     }
   } catch (e) {}
 
