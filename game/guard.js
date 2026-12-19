@@ -117,7 +117,7 @@
     var go = function () {
       var d = document.createElement("div");
       d.id = "ap-lock";
-      d.innerHTML = '<div><b>A\u2019phar 學習站</b><p>學習站只開放給 A\u2019phar 進度班同學</p><p>請從進度班 LINE 社群公告的學習站連結開啟</p><p class="s">點過一次連結，這台裝置之後就能直接使用</p></div>';
+      d.innerHTML = '<div><b>A\u2019phar 學習站</b><p>學習站只開放給 A\u2019phar 進度班同學</p><p><span style="white-space:nowrap">請從進度班 LINE 社群公告的</span><span style="white-space:nowrap">學習站連結開啟</span></p><p class="s">點過一次連結，這台裝置之後就能直接使用</p><p class="s"><span style="white-space:nowrap">如果在 LINE 裡打得開、換瀏覽器打不開，</span><span style="white-space:nowrap">請複製社群公告裡的完整連結，</span><span style="white-space:nowrap">貼到瀏覽器網址列開啟一次</span></p></div>';
       document.body.appendChild(d);
     };
     document.body ? go() : document.addEventListener("DOMContentLoaded", go);
