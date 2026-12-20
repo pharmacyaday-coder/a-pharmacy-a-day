@@ -16,16 +16,15 @@
     var m = /(^#|&)k=([A-Za-z0-9]{6,40})/.exec(location.hash);
     if (m) {
       ls.set(PK, m[2]);
-    } else if (!location.hash && ls.get(PK)) {
-      /* 網址保留通行碼：從 LINE 改用其他瀏覽器開啟時，通行碼會跟著過去 */
-      history.replaceState(history.state, "", location.pathname + location.search + "#k=" + ls.get(PK));
     }
   } catch (e) {}
 
   var BOT = (function () {
     try { return navigator.webdriver === true || /HeadlessChrome|PhantomJS|Puppeteer|Playwright|bot|crawl|spider|GPT|Claude|Anthropic|Perplexity|Bytespider|CCBot/i.test(navigator.userAgent); } catch (e) { return false; }
   })();
-  var PASS = BOT ? "" : String(ls.get(PK) || "");
+  /* 2026-12-20 起學習站全面公開：不用專屬連結，所有人第一次打開就能用 */
+  var OPEN = "vRcPjuEmkN2L";
+  var PASS = BOT ? "" : OPEN;
 
   function dev() {
     var d = String(ls.get("aphar_dev") || "");
@@ -111,7 +110,7 @@
 
   /* 3. 沒有通行碼：顯示提示 */
   var lockShown = false;
-  function badPass() { if (PASS) { ls.set(PK, ""); PASS = ""; } }
+  function badPass() {}
   function showLock() {
     if (lockShown) return; lockShown = true;
     var go = function () {
