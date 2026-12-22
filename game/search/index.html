@@ -292,7 +292,7 @@ function card(r,i){const it=r.it;
 
 const PAGE=20;let RES=null,SHOWN={};
 /* 輸入含「考場」或「複習手冊」的字時直接顯示；輸入科目名稱時放在搜尋結果最下面；之後新增科目，在這裡加一列 */
-const MANUALS=[["yj","藥劑考場複習手冊","../manual/yj/"]];
+const MANUALS=[["sy","生藥考場複習手冊","../manual/sy/"],["yj","藥劑考場複習手冊","../manual/yj/"]];
 function manual(raw){const q=raw.replace(/\s+/g,"");if(!/考場|複習手冊/.test(q))return "";
   const only=MANUALS.filter(m=>q.startsWith(SUBJ[m[0]].name));
   return `<p class="stat">考場複習手冊</p>`+(only.length?only:MANUALS).map(m=>`<a class="man" style="--c:${SUBJ[m[0]].c}" href="${m[2]}">${m[1]}</a>`).join("")}
