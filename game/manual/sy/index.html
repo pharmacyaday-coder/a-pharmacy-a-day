@@ -63,7 +63,7 @@ function al(){var g=document.getElementById('dgx'),l=q.closest('section').queryS
 var a=H[1].getBoundingClientRect().left-x0,m=H[2].getBoundingClientRect().left-x0,n=Math.max(48,W*.135);[a,m-a-n,n,W-m].forEach(function(v,i){c[i].style.setProperty('width',v+'px','important')})}
 addEventListener('load',function(){[0,200,700,1500].forEach(function(t){setTimeout(al,t)})});addEventListener('resize',function(){setTimeout(al,400)})})();
 /*手機版各論：只有成分或只有功用者，標題只留該項*/
-(function(){var M={'成分':['Digitalis Lanata','Oleander','Apocynum','Senna','Senega','Crocus','Tonka Bean','Nutmeg','Peppermint Oil','Coconut Oil','Palm Oil','Linseed Oil','Cod Liver Oil','Lanolin'],'功用':['Chrysarobin','Eriodictyon','Spermaceti','Carnauba Wax']},n='';
+(function(){var M={'成分':['Digitalis Lanata','Oleander','Apocynum','Senna','Senega','Crocus','Tonka Bean','Nutmeg','Peppermint Oil','Coconut Oil','Palm Oil','Linseed Oil','Cod Liver Oil','Lanolin'],'功用':['Chrysarobin','Eriodictyon','Spermaceti','Carnauba Wax'],'特性/功用':['Theobroma Oil','Jojoba Oil']},n='';
 document.querySelectorAll('table.mob tr').forEach(function(r){if(r.classList.contains('dn')){n=r.textContent.replace('★','').split(' (')[0].trim();return}var h=r.cells[0];if(!/^成分\/(特性|功用)/.test(h.textContent.trim()))return;for(var k in M)if(M[k].indexOf(n)>=0)h.textContent=k})})();
 /*代表成分欄置中(生物鹼第6至8頁)*/
 document.querySelectorAll('table').forEach(function(t){var h=t.querySelector('tr.h');if(!h||t.closest('.dsk'))return;if(![].some.call(h.cells,function(c){return c.textContent.trim()=='代表成分'}))return;
