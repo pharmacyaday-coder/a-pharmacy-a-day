@@ -292,7 +292,7 @@ function card(r,i){const it=r.it;
 
 const PAGE=20;let RES=null,SHOWN={};
 /* 輸入含「考場」或「複習手冊」的字時直接顯示；輸入科目名稱時放在搜尋結果最下面；之後新增科目，在這裡加一列 */
-const MANUALS=[["sy","生藥考場複習手冊","../manual/sy/"],["yj","藥劑考場複習手冊","../manual/yj/"]];
+const MANUALS=[["sy","生藥考場複習手冊","../manual/sy/"],["yj","藥劑考場複習手冊","../manual/yj/"],["bp","生物藥劑考場複習手冊","../manual/bp/"]];
 function manual(raw){const q=raw.replace(/\s+/g,"");if(!/考場|複習手冊/.test(q))return "";
   const only=MANUALS.filter(m=>q.startsWith(SUBJ[m[0]].name));
   return `<p class="stat">考場複習手冊</p>`+(only.length?only:MANUALS).map(m=>`<a class="man" style="--c:${SUBJ[m[0]].c}" href="${m[2]}">${m[1]}</a>`).join("")}
@@ -303,7 +303,7 @@ function render(raw){
   if(!READY){out.innerHTML=`<p class="empty">題庫載入中…</p>`;return}
   const res=search(raw);setRX(raw);
   /* 輸入科目名稱(例如「藥劑」)時，該科考場複習手冊放在結果最下面 */
-  const q0=raw.replace(/\s+/g,""),tail=MANUALS.filter(m=>q0.includes(SUBJ[m[0]].name)).map(m=>`<a class="man" style="--c:${SUBJ[m[0]].c}" href="${m[2]}">${m[1]}</a>`).join("");
+  const q0=raw.replace(/\s+/g,""),tail=MANUALS.filter(m=>(m[0]==="bp"?q0:q0.replace(/生物藥劑/g,"")).includes(SUBJ[m[0]].name)).map(m=>`<a class="man" style="--c:${SUBJ[m[0]].c}" href="${m[2]}">${m[1]}</a>`).join("");
   const addTail=()=>{if(tail)out.insertAdjacentHTML("beforeend",`<div class="mantail"><p class="stat">考場複習手冊</p>${tail}</div>`)};
   if(!res){RES=null;out.innerHTML="";addTail();return}
   if(!res.length){RES=res;out.innerHTML=`<p class="empty">找不到「${esc(raw.trim())}」相關的題目<br>可以換個寫法試試，例如英文藥名、中文名稱或題號(115-1#18)</p>`;addTail();return}

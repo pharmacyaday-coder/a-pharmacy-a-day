@@ -99,6 +99,7 @@ nav a.hasfix{position:relative!important}
 <div id="manualList" class="glist" hidden>
 <a id="manualSy" href="../manual/sy/" style="--c2:#a9d6a0" data-t="green"><span class="ic d"><svg viewBox="0 0 48 48" width="32" height="32"><g fill="none" stroke="var(--s)" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"><path d="M12 6h22a3 3 0 0 1 3 3v30a3 3 0 0 1-3 3H12z" fill="var(--f2)"/><path d="M12 6a4 4 0 0 0-4 4v28a4 4 0 0 0 4 4" fill="var(--f1)"/><path d="M18 15h12M18 21h12M18 27h8"/><path d="M28 6v10l3-2 3 2V6" fill="var(--f1)" stroke-width="2.4"/></g></svg></span><span class="tx"><b>生藥</b></span><span class="go">›</span></a>
 <a id="manual" href="../manual/yj/" style="--c2:#9fbbe0" data-t="navy"><span class="ic d"><svg viewBox="0 0 48 48" width="32" height="32"><g fill="none" stroke="var(--s)" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"><path d="M12 6h22a3 3 0 0 1 3 3v30a3 3 0 0 1-3 3H12z" fill="var(--f2)"/><path d="M12 6a4 4 0 0 0-4 4v28a4 4 0 0 0 4 4" fill="var(--f1)"/><path d="M18 15h12M18 21h12M18 27h8"/><path d="M28 6v10l3-2 3 2V6" fill="var(--f1)" stroke-width="2.4"/></g></svg></span><span class="tx"><b>藥劑</b></span><span class="go">›</span></a>
+<a id="manualBp" href="../manual/bp/" style="--c2:#8ccaf5" data-t="sky"><span class="ic d"><svg viewBox="0 0 48 48" width="32" height="32"><g fill="none" stroke="var(--s)" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"><path d="M12 6h22a3 3 0 0 1 3 3v30a3 3 0 0 1-3 3H12z" fill="var(--f2)"/><path d="M12 6a4 4 0 0 0-4 4v28a4 4 0 0 0 4 4" fill="var(--f1)"/><path d="M18 15h12M18 21h12M18 27h8"/><path d="M28 6v10l3-2 3 2V6" fill="var(--f1)" stroke-width="2.4"/></g></svg></span><span class="tx"><b>生物藥劑</b></span><span class="go">›</span></a>
 </div>
 <a id="games" href="#games" role="button" aria-expanded="false" aria-controls="gameList" style="--c2:#8ccaf5" data-t="sky"><span class="ic d"><svg viewBox="0 0 48 48" width="32" height="32"><g fill="none" stroke="var(--s)" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"><path d="M15 15h18a9 9 0 0 1 9 9l1 7a5 5 0 0 1-9 3l-3-4H17l-3 4a5 5 0 0 1-9-3l1-7a9 9 0 0 1 9-9z" fill="var(--f2)"/><path d="M15 21v8M11 25h8"/><circle cx="31" cy="23" r="1.6" fill="var(--s)"/><circle cx="35" cy="27" r="1.6" fill="var(--s)"/></g></svg></span><span class="tx"><b>遊戲區</b><small>接藥小遊戲・爆擊藥王</small></span><span class="go">›</span></a>
 <div id="gameList" class="glist" hidden>
@@ -107,7 +108,7 @@ nav a.hasfix{position:relative!important}
 </div>
 </nav>
 <script>
-// 考場複習手冊：點一下展開／收合各科手冊(目前有生藥、藥劑，其他科目上架後再加)
+// 考場複習手冊：點一下展開／收合各科手冊(目前有生藥、藥劑、生物藥劑，其他科目上架後再加)
 (function(){const b=document.getElementById("manuals"),l=document.getElementById("manualList");if(!b||!l)return;
   b.addEventListener("click",e=>{e.preventDefault();const o=l.hidden;l.hidden=!o;b.setAttribute("aria-expanded",o);try{history.replaceState(history.state,"",location.pathname+location.search+(o?"#manuals":""))}catch(_){}if(o)try{l.lastElementChild.scrollIntoView({block:"nearest",behavior:"smooth"})}catch(_){}});
   if(location.hash==="#manuals"){l.hidden=false;b.setAttribute("aria-expanded","true")}})();
