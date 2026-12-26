@@ -42,7 +42,7 @@ function init(){S=[...document.querySelectorAll("section.s")];if(!S.length)retur
  let sx=0,sy=0;addEventListener("touchstart",e=>{sx=e.touches[0].clientX;sy=e.touches[0].clientY},{passive:true});
  addEventListener("touchend",e=>{if(!H.classList.contains("flip"))return;const dx=e.changedTouches[0].clientX-sx,dy=e.changedTouches[0].clientY-sy;if(Math.abs(dx)>60&&Math.abs(dx)>Math.abs(dy)*1.5)show(cur+(dx<0?1:-1))},{passive:true});
  if(st.g(K)==="flip"){H.classList.add("flip");btn.textContent="捲動";show(+st.g(P)||0)}}
-init()})()</script><script>(()=>{let y=scrollY;const n=document.querySelector("nav");addEventListener("scroll",()=>{const c=scrollY;if(c>y+6&&c>80)n.classList.add("hid");else if(c<y-6||c<80)n.classList.remove("hid");y=c},{passive:true})})()</script><script src="../../track.js"></script><script>
+init()})()</script><script>(()=>{let y=scrollY;const n=document.querySelector("nav");addEventListener("scroll",()=>{const c=scrollY;if(c>y+6&&c>80)n.classList.add("hid");else if(c<y-6||c<80)n.classList.remove("hid");y=c},{passive:true})})()</script><script src="../../track.js"></script><script src="../ink.js?v=1"></script><script>
 document.querySelector(".bk").onclick=function(e){if(document.referrer.indexOf(location.origin)===0&&history.length>1){e.preventDefault();history.back()}};
 /* 使用紀錄：開啟與停留時間 */
 try{var T0=Date.now(),SD=APTrack.start("考場複習手冊｜藥劑"),dn=0;document.querySelector(".dl").addEventListener("click",function(){APTrack.start("考場複習手冊｜藥劑｜下載PDF")});addEventListener("pagehide",function(){if(dn)return;dn=1;APTrack.end("考場複習手冊｜藥劑",SD,{dur:Math.round((Date.now()-T0)/1000)})})}catch(e){}
